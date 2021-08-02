@@ -34,6 +34,27 @@ The script will use the latest version of the **biodiversity dataset graph** at 
 
 ## Results
 
+### Number of Records scanned
+
+```
+cat reviews.txt.bz2 | bunzip2 | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]+" | awk 'BEGIN {sum=0} {for (i = 1; i <= NF; i++) sum+=$i} END {print sum}'
+574715196
+```
+
+### Number of *potential* interactions
+
+```
+cat reviews.txt.bz2 | bunzip2 | grep context | wc -l
+8300191
+```
+
+### Number of recognized interactions
+```
+cat interactions.tsv.bz2 | bunzip2 | wc -l
+5080837
+```
+
+### Summary 
 
 Number of datasets (DwC-A) | 55,928 |
 ---| --- |
@@ -45,8 +66,29 @@ Number of recognized interactions** | **5,080,837** |
  
 ** *Total of recognized interactions*: includes all DwC-A records which has **valid** values for any term indexed by `elton`. A record is valid if it contains a recognized **interaction type** (see [interaction types mappings]() for a list of recognized interaction types) and non-empty names for the `sourceTaxon` and `targetTaxon` (even if it is not a valid taxon name).
 
-Examples of *recognized interactions*:
+#### Unsupported *interaction types*
 
+`cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr | head -20`
+
+```
+```
+
+A complete list of *unsupported interaction types* can be found at [Unsupported Interaction Types]().
+
+\* *The unsupported interaction types can be mapped to **supported types** (types in Relation Ontology) and then providing a `interaction_types_mappings.csv` to `elton`.*
+
+#### Examples of *recognized interactions*:
+
+
+`cat interactions.tsv.bz2 | bunzip2 | head -n 5`:
+
+```
+https://en.wiktionary.org/wiki/support	3c0a64c9-79db-42aa-9e4c-0b7c08abbfc1	20505		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Hydrocharis morsus-ranae		Plantae | Magnoliophyta | Alismatales | Hydrocharitaceae | Hydrocharis | Hydrocharis morsus-ranae	kingdom | phylum | order | family | genus | species					http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Typha spp.									preservedSpecimen	2018-06-05T00:00:00Z	42.95673833	-85.61088667		Reeds Lake Trl, East Grand Rapids, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920605	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920605	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./			0.10.13
+https://en.wiktionary.org/wiki/support	3c0a64c9-79db-42aa-9e4c-0b7c08abbfc1	20505		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Hydrocharis morsus-ranae		Plantae | Magnoliophyta | Alismatales | Hydrocharitaceae | Hydrocharis | Hydrocharis morsus-ranae	kingdom | phylum | order | family | genus | species					http://purl.obolibrary.org/obo/RO_0002437	interactsWith							duckweed spp.									preservedSpecimen	2018-06-05T00:00:00Z	42.95673833	-85.61088667		Reeds Lake Trl, East Grand Rapids, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920605	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920605	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./			0.10.13
+https://en.wiktionary.org/wiki/support	31413af8-74ce-440b-bb0c-e2d50acdfee7	20506		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Nymphoides peltata			Plantae | Magnoliophyta | Asterales | Menyanthaceae | Nymphoides | Nymphoides peltata	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Lemna sp.									preservedSpecimen	2018-06-05T00:00:00Z	42.9574	-85.6063		Hodenphl Woods, East Grand Rapids, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920606	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920606	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./			0.10.13
+https://en.wiktionary.org/wiki/support	5890d19d-9198-46d5-9d5e-be2cf4d6424a	20507		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Nymphoides peltata			Plantae | Magnoliophyta | Asterales | Menyanthaceae | Nymphoides | Nymphoides peltata	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Lemna sp.									preservedSpecimen	2018-06-05T00:00:00Z	42.9574	-85.6063		Hodenphl Woods, East Grand Rapids, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920607	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920607	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./			0.10.13
+https://en.wiktionary.org/wiki/support	b6bf7a68-adeb-4da4-bc61-99900d8c0df1	20508		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Hydrocharis morsus-ranae		Plantae | Magnoliophyta | Alismatales | Hydrocharitaceae | Hydrocharis | Hydrocharis morsus-ranae	kingdom | phylum | order | family | genus | species					http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Typha spp.									preservedSpecimen	2018-06-09T00:00:00Z	42.57832167	-82.58013833		Voakes Rd, Clay, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920608	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920608	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./	0.10.13
+```
 sourceTaxon | interactionType | targetTaxon
 --| -- | -- |
 Schoenoplectus pungens| interactsWith | Eupatorium coelestinum |
@@ -96,7 +138,7 @@ null | 12 | 0.00% |
 
 ## Interaction Types
 
-The list of recognized interaction types used in this report can be found at [](). The list includes all **expressions** used by dataset authors to express any association between documented organisms, but many of them are not valid **interaction types**. Expressions in the list which don't have a respective mapping to the [`Relations Ontology`]() are ignored my `elton`, and thus, are not **valid** interactions.
+The list of recognized interaction types used in this report can be found at [](). The list includes all **expressions** used by dataset authors to express any association between documented organisms, but many of them are not valid **interaction types**. Expressions in the list which don't have a respective mapping to the [`Relations Ontology`]() are ignored by `elton`, and thus, are not **valid** interactions.
 
 ### Interaction types of records with *potential interactions*
 
