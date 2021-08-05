@@ -120,19 +120,19 @@ The are many different ways to document **biological interactions** using DwC. `
 
 The total number of records with *potential interactions* per DwC term/class is show bellow (it list only terms/classes indexed by `elton`).
 
-Term/Class | #Records | % |
---- | --- | --- |
-http://rs.gbif.org/terms/1.0/Reference | 4091 | 0.05% |
-http://rs.tdwg.org/dwc/terms/Occurrence | 1 | 0.00% |
-http://rs.tdwg.org/dwc/terms/ResourceRelationship | 1492374 | 17.98%
-http://rs.tdwg.org/dwc/terms/ResourceRelationship \| http://rs.tdwg.org/dwc/terms/Occurrence | 86969 | 1.05% |
-http://rs.tdwg.org/dwc/terms/ResourceRelationship \| http://rs.tdwg.org/dwc/terms/Taxon | 965 | 0.01% |
-http://rs.tdwg.org/dwc/terms/Taxon | 1151 | 0.01% |
-http://rs.tdwg.org/dwc/terms/associatedOccurrences \| http://rs.tdwg.org/dwc/terms/Occurrence | 271383 | 3.27% |
-http://rs.tdwg.org/dwc/terms/associatedTaxa \| http://rs.tdwg.org/dwc/terms/Occurrence | 6350347 | 76.51% |
-http://rs.tdwg.org/dwc/terms/dynamicProperties \| http://rs.tdwg.org/dwc/terms/Occurrence | 14 | 0.00% |
-http://rs.tdwg.org/dwc/terms/occurrenceRemarks \| http://rs.tdwg.org/dwc/terms/Occurrence | 92858 | 1.12% |
-**TOTAL** | **8,300,153** | **100%** |
+`cat reviews.txt.bz2 | bunzip2 | grep resourceType | cut -f15 | jq -r '.context.resourceTypes'  | cut -d "|" -f1 | sed 's/^ *//g' | sort | uniq -c | sort -nr`
+
+```
+6350347 http://rs.tdwg.org/dwc/terms/associatedTaxa 
+1492374 http://rs.tdwg.org/dwc/terms/ResourceRelationship
+ 271383 http://rs.tdwg.org/dwc/terms/associatedOccurrences 
+  92858 http://rs.tdwg.org/dwc/terms/occurrenceRemarks 
+  87934 http://rs.tdwg.org/dwc/terms/ResourceRelationship 
+   4091 http://rs.gbif.org/terms/1.0/Reference
+   1151 http://rs.tdwg.org/dwc/terms/Taxon
+     14 http://rs.tdwg.org/dwc/terms/dynamicProperties 
+      1 http://rs.tdwg.org/dwc/terms/Occurrence
+```
 
 ### Total number of records with *recognized interactions*
 
@@ -151,6 +151,22 @@ The total number of records with *recognized interactions* (ie. **valid interact
      14 http://rs.tdwg.org/dwc/terms/dynamicProperties | http://rs.tdwg.org/dwc/terms/Occurrence
      12 null
       4 http://rs.tdwg.org/dwc/terms/Taxon
+```
+
+
+### Total number of records for *unsupported interaction types*
+
+`cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | cut -f15 | jq -r '.context.resourceTypes' | sort | uniq -c | sort -nr`
+
+```
+948553 http://rs.tdwg.org/dwc/terms/associatedTaxa | http://rs.tdwg.org/dwc/terms/Occurrence
+ 497233 http://rs.tdwg.org/dwc/terms/ResourceRelationship
+  41282 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Occurrence
+  11279 http://rs.tdwg.org/dwc/terms/associatedOccurrences | http://rs.tdwg.org/dwc/terms/Occurrence
+   4028 http://rs.gbif.org/terms/1.0/Reference
+   1144 http://rs.tdwg.org/dwc/terms/Taxon
+    288 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Taxon
+     26 null
 ```
 
 ## Interaction Types
