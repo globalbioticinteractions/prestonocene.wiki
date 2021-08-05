@@ -68,12 +68,34 @@ Number of recognized interactions** | **5,080,837** |
 
 #### Unsupported *interaction types*
 
+Top 20 *unsupported interaction types*:
+
 `cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr | head -20`
 
 ```
+ 535118 sameAs
+ 475992 has background sounds
+ 115755 on same slab
+  84141 has host
+  34233 Host of
+  31829 on same slide
+  23462 Encontrado sobre
+  19504 original label stored with this specimen
+  14359 symbiont of
+   9526 Associated Plant
+   7915 from same original lot
+   6477 Canis latrans (Canidae)
+   6347 foraging on
+   6338 Associated species
+   6011 cloned from record
+   4364 Co-occurring
+   3762 Visits flowers of
+   3734 Parasite
+   3552 Associates
+   3270 Fauna associated with
 ```
 
-A complete list of *unsupported interaction types* can be found at [Unsupported Interaction Types]().
+A complete list of *unsupported interaction types* can be found at [Unsupported Interaction Types](https://github.com/globalbioticinteractions/prestonocene/blob/3ea867597953ec5f1c01c42ba5765b1320e11794/unsupported_interaction_types.tsv).
 
 \* *The unsupported interaction types can be mapped to **supported types** (types in Relation Ontology) and then providing a `interaction_types_mappings.csv` to `elton`.*
 
@@ -89,13 +111,6 @@ https://en.wiktionary.org/wiki/support	31413af8-74ce-440b-bb0c-e2d50acdfee7	2050
 https://en.wiktionary.org/wiki/support	5890d19d-9198-46d5-9d5e-be2cf4d6424a	20507		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Nymphoides peltata			Plantae | Magnoliophyta | Asterales | Menyanthaceae | Nymphoides | Nymphoides peltata	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Lemna sp.									preservedSpecimen	2018-06-05T00:00:00Z	42.9574	-85.6063		Hodenphl Woods, East Grand Rapids, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920607	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920607	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./			0.10.13
 https://en.wiktionary.org/wiki/support	b6bf7a68-adeb-4da4-bc61-99900d8c0df1	20508		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Hydrocharis morsus-ranae		Plantae | Magnoliophyta | Alismatales | Hydrocharitaceae | Hydrocharis | Hydrocharis morsus-ranae	kingdom | phylum | order | family | genus | species					http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Typha spp.									preservedSpecimen	2018-06-09T00:00:00Z	42.57832167	-82.58013833		Voakes Rd, Clay, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920608	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920608	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./	0.10.13
 ```
-sourceTaxon | interactionType | targetTaxon
---| -- | -- |
-Schoenoplectus pungens| interactsWith | Eupatorium coelestinum |
-Pilea pumila | interactsWith | Found in close proximity to Thalictrum dasycarpum and Asarum canadense |
-Nymphaea odorata | interactsWith | also in close proximity to Utricularia vulgaris and Zizania aquatica |
-Carex grayi | interactsWith | Associated species include Fraxinus sp. |
-EFI.INT \| DFDE \| 418 \| 418 | interactsWith | Coniferae
 
 ## DwC Terms and Interactions
 
@@ -123,18 +138,20 @@ http://rs.tdwg.org/dwc/terms/occurrenceRemarks \| http://rs.tdwg.org/dwc/terms/O
 
 The total number of records with *recognized interactions* (ie. **valid interactions**) per DwC term/class is show bellow (it list only terms/classes indexed by `elton`).
 
-Term/Class | #Records | % |
---- | --- | --- |
-http://rs.gbif.org/terms/1.0/Reference | 63 | 0.00% |
-http://rs.tdwg.org/dwc/terms/ResourceRelationship \| http://rs.tdwg.org/dwc/terms/Occurrence | 4,399 | 0.09%
-http://rs.tdwg.org/dwc/terms/ResourceRelationship \| http://rs.tdwg.org/dwc/terms/Taxon | 677 | 0.01% |
-http://rs.tdwg.org/dwc/terms/Taxon | 4 | 0.00% |
-http://rs.tdwg.org/dwc/terms/associatedOccurrences \| http://rs.tdwg.org/dwc/terms/Occurrence | 77,464 | 1.52% |
-http://rs.tdwg.org/dwc/terms/associatedTaxa \| http://rs.tdwg.org/dwc/terms/Occurrence | 4,905,348 | 96.55%
-http://rs.tdwg.org/dwc/terms/dynamicProperties \| http://rs.tdwg.org/dwc/terms/Occurrence | 14| 0.00%
-http://rs.tdwg.org/dwc/terms/occurrenceRemarks \| http://rs.tdwg.org/dwc/terms/Occurrence | 92,856 | 1.83%
-null | 12 | 0.00% |
-**TOTAL** | **5,080,837** | **100.00%** |
+`cat reviews.txt.bz2 | bunzip2 | grep "biotic interaction found" |  cut -f15 | jq -r '.context.resourceTypes' | sort | uniq -c | sort -nr`
+
+
+```
+4905348 http://rs.tdwg.org/dwc/terms/associatedTaxa | http://rs.tdwg.org/dwc/terms/Occurrence
+  92856 http://rs.tdwg.org/dwc/terms/occurrenceRemarks | http://rs.tdwg.org/dwc/terms/Occurrence
+  77464 http://rs.tdwg.org/dwc/terms/associatedOccurrences | http://rs.tdwg.org/dwc/terms/Occurrence
+   4399 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Occurrence
+    677 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Taxon
+     63 http://rs.gbif.org/terms/1.0/Reference
+     14 http://rs.tdwg.org/dwc/terms/dynamicProperties | http://rs.tdwg.org/dwc/terms/Occurrence
+     12 null
+      4 http://rs.tdwg.org/dwc/terms/Taxon
+```
 
 ## Interaction Types
 
