@@ -171,27 +171,26 @@ The total number of records with *recognized interactions* (ie. **valid interact
 
 ## Interaction Types
 
-The list of recognized interaction types used in this report can be found at [](). The list includes all **expressions** used by dataset authors to express any association between documented organisms, but many of them are not valid **interaction types**. Expressions in the list which don't have a respective mapping to the [`Relations Ontology`]() are ignored by `elton`, and thus, are not **valid** interactions.
-
 ### Interaction types of records with *potential interactions*
 
-The *potential interactions* records contains many expressions for **interaction type** not recognized by `elton` or not valid interactions. The list of all "interaction types" (valid and invalid) can be found at [List of All Interaction Types](https://github.com/tdwg/interaction/blob/master/docs/resources/interaction_types_all.tsv).
+The *potential interactions* records contains many expressions for **interaction type** not recognized by `elton` or not valid interactions. The list of all "interaction types" (valid and invalid) can be found at [List of All Interaction Types](https://github.com/globalbioticinteractions/prestonocene/blob/1d77e164b34de0d077846ec09fc4da02acb2edc8/all_interaction_types.tsv).
 
 ### Interaction types of records with *recognized interactions*
 
-Interaction type | Number of Records |
---- | --- |
-adjacentTo | 93,448
-eatenBy | 94
-eats | 67
-ectoparasiteOf | 4,399
-hasHost | 389,325
-hostOf | 38,883
-interactsWith | 4,515,410
-parasiteOf | 39,157
-visits | 12
-visitsFlowersOf | 42
+`cat interactions.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr``
 
+```
+4515410 interactsWith
+ 389325 hasHost
+  93448 adjacentTo
+  39157 parasiteOf
+  38883 hostOf
+   4399 ectoparasiteOf
+     94 eatenBy
+     67 eats
+     42 visitsFlowersOf
+     12 visits
+```
 ## Interactions by Taxa
 
 ### Kingdom
