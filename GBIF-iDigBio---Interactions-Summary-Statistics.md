@@ -222,9 +222,9 @@ We use `nomer` to find the **kingdom** of all `sourceTaxonName` and `targetTaxon
 
 ### Unrecognized taxon names
 
-`cat interactions_taxa.json.bz2 | bunzip2 | jq -r 'select(.path == null) | .norank.none.name' | sort | uniq -c | sort -nr``
+`cat interactions_taxa.json.bz2 | bunzip2 | jq -r 'select(.path == null) | .norank.none.name' | sort | uniq -c | sort -nr`
 
-[List of unrecognized taxon names]()
+[List of unrecognized taxon names](https://github.com/globalbioticinteractions/prestonocene/blob/b3d782d48e8fd6c60c1dc93015593bcf4297e71c/unrecognized_taxon_names.tsv)
 
 ### TODO's
 
