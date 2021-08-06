@@ -193,47 +193,41 @@ The *potential interactions* records contains many expressions for **interaction
 ```
 ## Interactions by Taxa
 
+### Resolving taxonomic names for `sourceTaxaName` and `targetTaxaName`
+
+Creating a file with all taxonomic names matched by `nomer` and using `globi-taxa-cache` matcher in *recognized interactions*.
+
+`cat interactions.tsv.bz2 | bunzip2 | cut --output-delimiter=$'\n' -f8,27 | awk '{print "\t"$0}' | nomer append -p nomer.properties  -o json > interactions_taxa.json`
+
+The `nomer.properties` was changed to return only the **first match** for each name.
+
 ### Kingdom
 
-We use `nomer` to find the **kingdom** of all `sourceTaxonName` in the *recognized interactions* records:
+We use `nomer` to find the **kingdom** of all `sourceTaxonName` and `targetTaxonName` in the *recognized interactions* records:
+
+`cat interactions_taxa.json.bz2 | bunzip2 | jq -r '.kingdom.name' | sort | uniq -c | sort -nr`
 
 ```
-cat interactions.tsv.bz2 | bunzip2 | cut -f8 | awk '{print "\t"$0}' | nomer replace ncbi-taxon -p nomer.properties | sort | uniq -c
+5450716 Plantae
+ 798094 Animalia
+  59497 Fungi
+   3854 Chromista
+   1410 
+    694 Protista
+    424 Bacteria
+    329 Protozoa
+    224 Biota
+     27 Hepaticae
 ```
 
-The `nomer.properties` file includes all default settings (`nomer properties`) and we only changed the follow line to:
-```
-nomer.schema.output=[{"column":0,"type":"path.kingdom.id"},{"column": 1,"type":"path.kingdom.name"}]
-```
+### Unrecognized taxon names
 
-#### NCBI taxonomy 
+`cat interactions_taxa.json.bz2 | bunzip2 | jq -r 'select(.path == null) | .norank.none.name' | sort | uniq -c | sort -nr``
 
-Kingdom | Count | \% |
---- | --- | --- |
-Viridiplantae | 2,426,455 | 47.76% |
-Metazoa | 307,297 | 6.05% |
-Fungi | 35,429 | 0.70% |
-Not found | 2,311,656 | 45.50% |
-**TOTAL** | 5,080,837 | 100% |
+[List of unrecognized taxon names]()
 
-#### Globi Taxon Cache
+### TODO's
 
-Kingdom | Count | \% |
---- | --- | --- |
-Animalia | 628,490 | 12.37%
-Archaeplastida | 4,624 | 0.09%
-Bacteria | 220 | 0.00%
-Biota | 194| 0.00%
-Chromista | 2,662 | 0.05%
-Fungi | 56,062 | 1.10%
-Hepaticae| 18| 0.00%
-Metazoa | 8,042 | 0.16%
-Orthornavirae| 301 | 0.01%
-Pararnavirae | 1 | 0.00%
-Plantae | 2,852,619 | 56.14%
-Protista | 679 | 0.01%
-Protozoa | 303 | 0.01%
-Shotokuvirae | 12 | 0.00%
-Viridiplantae | 95,533 | 1.88%
-Not found | 1,431,077 | 28.17%
-**TOTAL** | **5,080,837** | **100.00%**
+- Resolve URI's in `associatedOccurrecens` to get taxonomic data
+- Normalize taxonomic names (synonyms, miss spelling, fuzzy matches)
+- Re-run `elton` with the `interaction_types.tsv` file (*unsupported interaction types* mapped to RO)
