@@ -30,7 +30,7 @@ bash preston-dwca-interactons.sh <output_dir>
 
 The script will use the latest version of the **biodiversity dataset graph** at [https://deeplinker.bio](https://deeplinker.bio). 
 
-**QUERY_HASH**/**PROVENANCE HASH**: `hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233`
+**QUERY_HASH**/**PROVENANCE HASH**: `hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03`
 
 ## Results
 
@@ -38,29 +38,29 @@ The script will use the latest version of the **biodiversity dataset graph** at 
 
 ```
 cat reviews.txt.bz2 | bunzip2 | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]+" | awk 'BEGIN {sum=0} {for (i = 1; i <= NF; i++) sum+=$i} END {print sum}'
-574715196
+767780455
 ```
 
 ### Number of *potential* interactions
 
 ```
 cat reviews.txt.bz2 | bunzip2 | grep context | wc -l
-8300191
+30167984
 ```
 
 ### Number of recognized interactions
 ```
 cat interactions.tsv.bz2 | bunzip2 | wc -l
-5080837
+15447694
 ```
 
 ### Summary 
 
-Number of datasets (DwC-A) | 55,928 |
+Number of datasets (DwC-A) | 58,504 |
 ---| --- |
 Number of Records scanned | **574,715,196** |
-Number of potential interactions* | **8,300,191** |
-Number of recognized interactions** | **5,080,837** |
+Number of potential interactions* | **30,167,984** |
+Number of recognized interactions** | **15,447,694** |
 
 \* *Total of potential interactions*: includes all DwC-A records which has **non-empty** values for any term indexed by `elton`. 
  
@@ -104,12 +104,12 @@ A complete list of *unsupported interaction types* can be found at [Unsupported 
 
 `cat interactions.tsv.bz2 | bunzip2 | head -n 5`:
 
-```
-https://en.wiktionary.org/wiki/support	3c0a64c9-79db-42aa-9e4c-0b7c08abbfc1	20505		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Hydrocharis morsus-ranae		Plantae | Magnoliophyta | Alismatales | Hydrocharitaceae | Hydrocharis | Hydrocharis morsus-ranae	kingdom | phylum | order | family | genus | species					http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Typha spp.									preservedSpecimen	2018-06-05T00:00:00Z	42.95673833	-85.61088667		Reeds Lake Trl, East Grand Rapids, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920605	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920605	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./			0.10.13
-https://en.wiktionary.org/wiki/support	3c0a64c9-79db-42aa-9e4c-0b7c08abbfc1	20505		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Hydrocharis morsus-ranae		Plantae | Magnoliophyta | Alismatales | Hydrocharitaceae | Hydrocharis | Hydrocharis morsus-ranae	kingdom | phylum | order | family | genus | species					http://purl.obolibrary.org/obo/RO_0002437	interactsWith							duckweed spp.									preservedSpecimen	2018-06-05T00:00:00Z	42.95673833	-85.61088667		Reeds Lake Trl, East Grand Rapids, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920605	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920605	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./			0.10.13
-https://en.wiktionary.org/wiki/support	31413af8-74ce-440b-bb0c-e2d50acdfee7	20506		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Nymphoides peltata			Plantae | Magnoliophyta | Asterales | Menyanthaceae | Nymphoides | Nymphoides peltata	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Lemna sp.									preservedSpecimen	2018-06-05T00:00:00Z	42.9574	-85.6063		Hodenphl Woods, East Grand Rapids, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920606	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920606	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./			0.10.13
-https://en.wiktionary.org/wiki/support	5890d19d-9198-46d5-9d5e-be2cf4d6424a	20507		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Nymphoides peltata			Plantae | Magnoliophyta | Asterales | Menyanthaceae | Nymphoides | Nymphoides peltata	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Lemna sp.									preservedSpecimen	2018-06-05T00:00:00Z	42.9574	-85.6063		Hodenphl Woods, East Grand Rapids, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920607	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920607	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./			0.10.13
-https://en.wiktionary.org/wiki/support	b6bf7a68-adeb-4da4-bc61-99900d8c0df1	20508		9798472c-c2da-40b9-a636-cec2c61d4589	CMC		Hydrocharis morsus-ranae		Plantae | Magnoliophyta | Alismatales | Hydrocharitaceae | Hydrocharis | Hydrocharis morsus-ranae	kingdom | phylum | order | family | genus | species					http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Typha spp.									preservedSpecimen	2018-06-09T00:00:00Z	42.57832167	-82.58013833		Voakes Rd, Clay, MI, US		https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920608	https://midwestherbaria.org/portal/collections/individual/index.php?occid=21920608	local	hash://sha256/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946 via hash://sha256/810b22c16e1a3911c6eecfca348758d3ffd5b29fc36990015cda6427bdde2233	file:///data/globi-gbif-latest/00a327772028c1e534ee4f70d15257057e16458cf6226b18fb91e4a2205fe946/./	0.10.13
+```tsv
+https://en.wiktionary.org/wiki/support	PUJ:MPUJ_PECES:9671	MPUJ:9671	MPUJ-PECES	RNC:012	Pontificia Universidad Javeriana (PUJ)		Creagrutus calai	Animalia | Chordata | Actinopteri | Characiformes | Characidae | Creagrutus | Creagrutus calai	kingdom | phylum | class | order | family | genus | species			http://purl.obolibrary.org/obo/RO_0002627	killedBy							vehicle								PreservedSpecimen	2014-01-23T00:00:00Z	2.47	-73.74		ICT 06. Caño Canoas			PUJ:MPUJ_PECES:9671	local	hash://sha256/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196 via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196/./			0.12.3
+https://en.wiktionary.org/wiki/support	PUJ:MPUJ_PECES:4906	MPUJ:4906	MPUJ-PECES	RNC:012	Pontificia Universidad Javeriana (PUJ)		Prochilodus magdalenae			Animalia | Chordata | Actinopteri | Characiformes | Prochilodontidae | Prochilodus | Prochilodus magdalenae	kingdom | phylum | class | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002627	killedBy						vehicle												PreservedSpecimen	2009-10-27T00:00:00Z	5.39	-74.77		Vereda el Gigante, Finca la Española, río Purnio			PUJ:MPUJ_PECES:4906	local	hash://sha256/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196 via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196/./			0.12.3
+https://en.wiktionary.org/wiki/support	PUJ:MPUJ_PECES:4905	MPUJ:4905	MPUJ-PECES	RNC:012	Pontificia Universidad Javeriana (PUJ)		Hoplias malabaricusAnimalia | Chordata | Actinopteri | Characiformes | Erythrinidae | Hoplias | Hoplias malabaricus	kingdom | phylum | class | order | family | genus | species			http://purl.obolibrary.org/obo/RO_0002627	killedBy							vehicle								PreservedSpecimen	2009-10-27T00:00:00Z	5.39	-74.77		Vereda el Gigante, Finca la Española, río Purnio			PUJ:MPUJ_PECES:4905	local	hash://sha256/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196 via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196/./			0.12.3
+https://en.wiktionary.org/wiki/support	PUJ:MPUJ_PECES:4904	MPUJ:4904	MPUJ-PECES	RNC:012	Pontificia Universidad Javeriana (PUJ)		Megaleporinus muyscorum			Animalia | Chordata | Actinopteri | Characiformes | Anostomidae | Megaleporinus | Megaleporinus muyscorum	kingdom | phylum | class | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002627	killedBy						vehicle												PreservedSpecimen	2009-10-27T00:00:00Z	5.39	-74.77		Vereda el Gigante, Finca la Española, río Purnio			PUJ:MPUJ_PECES:4904	local	hash://sha256/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196 via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196/./			0.12.3
+https://en.wiktionary.org/wiki/support	4869405	ESA118306	ESA		ESA		Maranta protracta			Marantaceae | Maranta | Maranta protracta	family | genus | species							http://purl.obolibrary.org/obo/RO_0002627	killedBy				vehicle												PreservedSpecimen	0017-01-01T00:00:00Z					4869405	local	hash://sha256/001c1c0077ed7d7bba9a789dbc76ce058b26e5cd8818439cebdc9f34a4e1f58e via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/001c1c0077ed7d7bba9a789dbc76ce058b26e5cd8818439cebdc9f34a4e1f58e/./			0.12.3
 ```
 
 ## DwC Terms and Interactions
