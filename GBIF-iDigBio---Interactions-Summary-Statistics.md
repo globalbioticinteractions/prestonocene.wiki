@@ -51,7 +51,7 @@ cat reviews.txt.bz2 | bunzip2 | grep context | wc -l
 ### Number of recognized interactions
 ```
 cat interactions.tsv.bz2 | bunzip2 | wc -l
-15447694
+15248478
 ```
 
 ### Summary 
@@ -60,7 +60,7 @@ Number of datasets (DwC-A) | 58,504 |
 ---| --- |
 Number of Records scanned | **574,715,196** |
 Number of potential interactions* | **30,167,984** |
-Number of recognized interactions** | **15,447,694** |
+Number of recognized interactions** | **15,248,478** |
 
 \* *Total of potential interactions*: includes all DwC-A records which has **non-empty** values for any term indexed by `elton`. 
  
@@ -195,11 +195,31 @@ The *potential interactions* records contains many expressions for **interaction
 
 ### Resolving taxonomic names for `sourceTaxaName` and `targetTaxaName`
 
-Creating a file with all taxonomic names matched by `nomer` and using `globi-taxa-cache` matcher in *recognized interactions*.
+Creating a file with all taxonomic names matched by `nomer` and using `col` (Catalogue of Life) matcher in *recognized interactions*.
 
-`cat interactions.tsv.bz2 | bunzip2 | cut --output-delimiter=$'\n' -f8,27 | awk '{print "\t"$0}' | nomer append -p nomer.properties  -o json > interactions_taxa.json`
+`cat interactions.tsv.bz2 | nomer append col -p nomer-source.properties | nomer append col -p nomer-target.properties > interactions-taxa.tsv`
 
-The `nomer.properties` was changed to return only the **first match** for each name.
+`nomer-source.properties`:
+```properties
+...
+nomer.schema.input=[{"column":8,"type":"name"}]
+...
+```
+
+`nomer-target.properties`:
+```properties
+...
+nomer.schema.input=[{"column":27,"type":"name"}]
+...
+```
+
+### Summary
+
+- Total number of records in `interactions-taxa.tsv`: **17,767,670**
+- Total number of records with both (source and target) name matched against CoL: ** **
+- Total number of records missing source name in CoL: **7,606,289**
+- Total number of records missing target name in CoL: ** **
+
 
 ### Kingdom
 
