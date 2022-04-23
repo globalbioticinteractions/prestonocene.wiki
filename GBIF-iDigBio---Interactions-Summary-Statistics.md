@@ -4,13 +4,13 @@
 
 Property | Value |
 --- | --- |
-#CPU's | `16` |
-RAM | `30G` |
-OS | `Ubuntu 20.04.02 LTS` |
-SSD | `0.5T` |
-Elton version | `0.10.13` |
-Preston version | `0.2.5` |
-Nomer version | `0.1.27` |
+#CPU's | ~`16`~`8` |
+RAM | ~`30G`~`8G` |
+OS | `Ubuntu 20.04 LTS` |
+STORAGE | ~`0.5T`(SSD)~`1.5T`(HD) |
+Elton version | ~`0.10.13`~`0.12.4` |
+Preston version | ~`0.2.5`~`0.3.6` |
+Nomer version | ~`0.1.27`~`0.2.11` |
 
 
 ## Steps to reproduce
@@ -38,7 +38,7 @@ The script will use the latest version of the **biodiversity dataset graph** at 
 
 ```
 cat reviews.txt.bz2 | bunzip2 | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]+" | awk 'BEGIN {sum=0} {for (i = 1; i <= NF; i++) sum+=$i} END {print sum}'
-767780455
+713640623
 ```
 
 ### Number of *potential* interactions
@@ -62,7 +62,7 @@ Number of Records scanned | **574,715,196** |
 Number of potential interactions* | **30,167,984** |
 Number of recognized interactions** | **15,248,478** |
 
-\* *Total of potential interactions*: includes all DwC-A records which has **non-empty** values for any term indexed by `elton`. 
+* *Total of potential interactions*: includes all DwC-A records which has **non-empty** values for any term indexed by `elton`. 
  
 ** *Total of recognized interactions*: includes all DwC-A records which has **valid** values for any term indexed by `elton`. A record is valid if it contains a recognized **interaction type** (see [interaction types mappings]() for a list of recognized interaction types) and non-empty names for the `sourceTaxon` and `targetTaxon` (even if it is not a valid taxon name).
 
@@ -193,33 +193,78 @@ The *potential interactions* records contains many expressions for **interaction
 ```
 ## Interactions by Taxa
 
-### Resolving taxonomic names for `sourceTaxaName` and `targetTaxaName`
+### Parse taxonomic names
+
+[GNParser](https://github.com/gnames/gnparser) was used to parse taxonomic names for source and target taxa.
+
+**Source Taxa**:
+```bash
+cat interactions.tsv | cut -f9 | gnparser -s -j `nproc` -d -f compact | jq 'if .cardinality > 2 then .words[0].normalized + if .words[1].wordType == "SPECIES" then " " + .words[1].normalized else "" end else .normalized end' | sed 's/"//g' | paste -d'\t' interactions.tsv - > interactions-norm.tsv
+```
+
+**Target Taxa**:
+```bash
+cat interactions-norm.tsv | cut -f9 | gnparser -s -j `nproc` -d -f compact | jq 'if .cardinality > 2 then .words[0].normalized + if .words[1].wordType == "SPECIES" then " " + .words[1].normalized else "" end else .normalized end' | sed 's/"//g' | paste -d'\t' interactions-norm.tsv - > interactions-norm2.tsv
+```
+
+**Rename file**:
+`mv interactons-norm2.tsv interactions-norm.tsv` 
+
+GNParser was used to collect only GENUS and EPITHET for names with *cardinality* greater than 2 (binomials, trinomials, etc.) and the normalized names of unomial (e.g. genus, family, etc.).
+
+### Resolving taxonomic names for normalized **source** and **target** taxa
 
 Creating a file with all taxonomic names matched by `nomer` and using `col` (Catalogue of Life) matcher in *recognized interactions*.
 
-`cat interactions.tsv.bz2 | nomer append col -p nomer-source.properties | nomer append col -p nomer-target.properties > interactions-taxa.tsv`
+`cat interactions-norm.tsv | nomer append col -p nomer-source.properties | nomer append col -p nomer-target.properties > interactions-norm-taxa.tsv`
 
 `nomer-source.properties`:
 ```properties
 ...
-nomer.schema.input=[{"column":8,"type":"name"}]
+nomer.schema.input=[{"column":55,"type":"name"}]
 ...
 ```
 
 `nomer-target.properties`:
 ```properties
 ...
-nomer.schema.input=[{"column":27,"type":"name"}]
+nomer.schema.input=[{"column":56,"type":"name"}]
 ...
 ```
 
 ### Summary
 
 - Total number of records in `interactions-taxa.tsv`: **17,767,670**
-- Total number of records with both (source and target) name matched against CoL: ** **
-- Total number of records missing source name in CoL: **7,606,289**
-- Total number of records missing target name in CoL: ** **
+```bash
+cat interactions-taxa.tsv | wc -l
+17767670
+```
+- Total number of records with both (source and target) name matched against CoL: **7,606,289**
+```bash
+cat  interactions-taxa.tsv | cut -f55,65 | grep -v NONE | wc -l
+7606289
+```
+- Total number of records missing source name in CoL: ** **
+```bash
+cat  interactions-taxa.tsv | cut -f55 | grep  NONE | wc -l
 
+```
+- Total number of records missing target name in CoL: **8,491,392 (47.8%)**
+```bash
+cat  interactions-taxa.tsv | cut -f55 | grep  NONE | wc -l
+8491392
+```
+
+
+### Using GNMatcher for fuzzy match unrecognized taxa
+
+[GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. The names not found in previous step were passed to GNMatcher to find misspelling taxa name.
+
+A local installation of GNMatcher was used (docker container) using a [dump of GN database] (http://opendata.globalnames.org/dumps/gnames-latest.tar.gz).
+
+```bash
+cat interactions-missing.tsv | cut -f56 | awk '{print "\""$0"\""'} | xargs -I {} -n 1 curl -X POST -H "accept: application/json" -H "Content-Type: application/json" "http://127.0.0.1:8080/api/v0/matches" -d "[\"{}\"]" | jq .
+```
 
 ### Kingdom
 
