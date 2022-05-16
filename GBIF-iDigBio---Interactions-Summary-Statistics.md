@@ -193,43 +193,115 @@ The *potential interactions* records contains many expressions for **interaction
 ```
 ## Interactions by Taxa
 
-### Parse taxonomic names
+### List all names found in `interactions.tsv`:
 
-[GNParser](https://github.com/gnames/gnparser) was used to parse taxonomic names for source and target taxa.
-
-**Source Taxa**:
 ```bash
-cat interactions.tsv | cut -f9 | gnparser -s -j `nproc` -d -f compact | jq 'if .cardinality > 2 then .words[0].normalized + if .words[1].wordType == "SPECIES" then " " + .words[1].normalized else "" end else .normalized end' | sed 's/"//g' | paste -d'\t' interactions.tsv - > interactions-norm.tsv
+cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq -c | sort -nr > names.tsv
 ```
 
-**Target Taxa**:
-```bash
-cat interactions-norm.tsv | cut -f9 | gnparser -s -j `nproc` -d -f compact | jq 'if .cardinality > 2 then .words[0].normalized + if .words[1].wordType == "SPECIES" then " " + .words[1].normalized else "" end else .normalized end' | sed 's/"//g' | paste -d'\t' interactions-norm.tsv - > interactions-norm2.tsv
+```tsv
+"
+" Acourtia thurberi
+" Fraxinus velutina
+" Mandeville brachysiphon
+" Nolina microcarpa
+" Rhus aromatica
+" Sarcomphalus obtusifolius
+" Schizachyrium sp.
+" a bacterial disease.
 ```
 
-**Rename file**:
-`mv interactons-norm2.tsv interactions-norm.tsv` 
+### Clean taxonomic names
 
-GNParser was used to collect only GENUS and EPITHET for names with *cardinality* greater than 2 (binomials, trinomials, etc.) and the normalized names of unomial (e.g. genus, family, etc.).
+Removing stop words and other common words from taxonomic names using `globi-correct` matcher in `nomer`:
 
-### Resolving taxonomic names for normalized **source** and **target** taxa
+`cat names.tsv | nomer append globi-correct -p nomer.properties > names-index.tsv`
 
-Creating a file with all taxonomic names matched by `nomer` and using `col` (Catalogue of Life) matcher in *recognized interactions*.
+**`names-index.tsv`**: is the index of original names to normalized names
 
-`cat interactions-norm.tsv | nomer append col -p nomer-source.properties | nomer append col -p nomer-target.properties > interactions-norm-taxa.tsv`
+```tsv
+"	SAME_AS									
+" Acourtia thurberi	SAME_AS		Acourtia thurberi							
+" Fraxinus velutina	SAME_AS		Fraxinus velutina							
+" Mandeville brachysiphon	SAME_AS		Mandeville brachysiphon							
+" Nolina microcarpa	SAME_AS		Nolina microcarpa							
+" Rhus aromatica	SAME_AS		Rhus aromatica							
+" Sarcomphalus obtusifolius	SAME_AS		Sarcomphalus obtusifolius							
+" Schizachyrium sp.	SAME_AS		Schizachyrium							
+" a bacterial disease.	SAME_AS		bacterial disease		
+```
 
-`nomer-source.properties`:
+### Find taxonomic names
+
+[GNFinder](https://github.com/gnames/gnfinder) was used to find taxonomic names in the cleaned column (globi-correct output)
+A docker container was created to provide access to GNFinder API at `localhost:8000/api/v0/find`
+
+The follow script was used to find and expand the index of taxonomic names:
+
+```bash
+#!/bin/bash
+
+findname() {
+        IFS=$'\n'
+	line="$(echo -e $1| sed -e 's/[[:space:]]*$//')"
+#	line=${line%$'\n'}
+	NAMES=$(echo $line | cut -f4 | xargs -0 -I {} -n 1  curl -s -X POST "http://localhost:8000/api/v0/find" -H  "accept: application/json" -H  "Content-Type: applicatio
+n/json" -d '{"text":"{}"}' | jq -r 'try .names[].name catch ""')
+	
+	SOURCE=${NAMES:-$(echo $line | cut -f4)}
+
+        for s in "${SOURCE[@]}"
+        do
+		echo -e "$line\t$s\n"
+        done
+}
+export -f findname
+
+cat "$@" | parallel -j4 -k findname
+```
+
+```bash
+./gnfinder.sh names-index.tsv > names-index-expanded.tsv
+mv names-index-expanded.tsv names-index.tsv
+```
+
+```tsv
+SAME_AS	SAME_AS
+"	SAME_AS	
+" Acourtia thurberi	SAME_AS		Acourtia thurberi	Acourtia thurberi
+" Fraxinus velutina	SAME_AS		Fraxinus velutina	Fraxinus velutina
+" Mandeville brachysiphon	SAME_AS		Mandeville brachysiphon	Mandeville brachysiphon
+" Nolina microcarpa	SAME_AS		Nolina microcarpa	Nolina microcarpa
+" Rhus aromatica	SAME_AS		Rhus aromatica	Rhus aromatica
+" Sarcomphalus obtusifolius	SAME_AS		Sarcomphalus obtusifolius	Sarcomphalus obtusifolius
+" Schizachyrium sp.	SAME_AS		Schizachyrium	Schizachyrium
+" a bacterial disease.	SAME_AS		bacterial disease	bacterial disease
+```
+
+### Taxonomic name lookup in Catalogue of Life (CoL)
+
+Creating a file with all taxonomic names matched by `nomer` and using `col` (Catalogue of Life) matcher in *names-index.tsv*.
+
+`cat names-index.tsv | nomer append col -p nomer.properties > names-index-col.tsv`
+
+`nomer.properties`:
 ```properties
 ...
-nomer.schema.input=[{"column":55,"type":"name"}]
+nomer.schema.input=[{"column":5,"type":"name"}]
 ...
 ```
 
-`nomer-target.properties`:
-```properties
-...
-nomer.schema.input=[{"column":56,"type":"name"}]
-...
+```tsv
+" Acourtia thurberi	SAME_AS		Acourtia thurberi	Acourtia thurberi	Acourtia thurberi	Acourtia thurberi	HAS_ACCEPTED_NAME	COL:9J35	Acourtia thurberi	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Asterales | Asteraceae | Mutisioideae | Acourtia | Acourtia thurberi	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:ST | COL:622TP | COL:JXP | COL:N7P | COL:9J35	unranked | kingdom | phylum | class | order | family | subfamily | genus | species	https://www.catalogueoflife.org/data/taxon/9J35	
+" Fraxinus velutina	SAME_AS		Fraxinus velutina	Fraxinus velutina	Fraxinus velutina	Fraxinus velutina	SYNONYM_OF	COL:7K576	Fraxinus chinensis subsp. chinensis	subspecies		Biota | Plantae | Tracheophyta | Magnoliopsida | Lamiales | Oleaceae | Fraxinus | Fraxinus chinensis | Fraxinus chinensis subsp. chinensis	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3F4 | COL:DK4 | COL:4L2N | COL:6JMRF | COL:7K576	unranked | kingdom | phylum | class | order | family | genus | species | subspecies	https://www.catalogueoflife.org/data/taxon/7K576	
+" Fraxinus velutina	SAME_AS		Fraxinus velutina	Fraxinus velutina	Fraxinus velutina	Fraxinus velutina	HAS_ACCEPTED_NAME	COL:6JM32	Fraxinus velutina	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Lamiales | Oleaceae | Fraxinus | Fraxinus velutina	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3F4 | COL:DK4 | COL:4L2N | COL:6JM32	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/6JM32	
+" Mandeville brachysiphon	SAME_AS		Mandeville brachysiphon	Mandeville brachysiphon	Mandeville brachysiphon	Mandevilla brachysiphon	NONE		Mandeville brachysiphon							
+" Nolina microcarpa	SAME_AS		Nolina microcarpa	Nolina microcarpa	Nolina microcarpa	Nolina	HAS_ACCEPTED_NAME	COL:73YXZ	Nolina microcarpa	species		Biota | Plantae | Tracheophyta | Liliopsida | Asparagales | Asparagaceae | Nolina | Nolina microcarpa	COL:5T6MX | COL:P | COL:TP | COL:L2L | COL:SP | COL:6T3 | COL:64Q8 | COL:73YXZ	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/73YXZ	
+" Rhus aromatica	SAME_AS		Rhus aromatica	Rhus aromatica	Rhus aromatica	Rhus	HAS_ACCEPTED_NAME	COL:4SMXR	Rhus aromatica	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Sapindales | Anacardiaceae | Rhus | Rhus aromatica	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3ZY | COL:6CK | COL:63QFF | COL:4SMXR	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/4SMXR	
+" Sarcomphalus obtusifolius	SAME_AS		Sarcomphalus obtusifolius	Sarcomphalus obtusifolius	Sarcomphalus obtusifolius	Sarcomphalus obtusifolius	HAS_ACCEPTED_NAME	COL:79M58	Sarcomphalus obtusifolius	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Rosales | Rhamnaceae | Sarcomphalus | Sarcomphalus obtusifolius	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3Z6 | COL:FN6 | COL:7CFM | COL:79M58	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/79M58	
+" Schizachyrium sp.	SAME_AS		Schizachyrium	Schizachyrium	Schizachyrium	Schizachyrium	HAS_ACCEPTED_NAME	COL:63RDS	Schizachyrium	genus		Biota | Plantae | Tracheophyta | Liliopsida | Poales | Poaceae | Schizachyrium	COL:5T6MX | COL:P | COL:TP | COL:L2L | COL:627VM | COL:627FW | COL:63RDS	unranked | kingdom | phylum | class | order | family | genus	https://www.catalogueoflife.org/data/taxon/63RDS	
+" a bacterial disease.	SAME_AS		bacterial disease	bacterial disease	Bacterial disease		NONE		Bacterial disease			
+" and (probably planted) Enterolobium cyclocarpum	SAME_AS		probably planted  Enterolobium cyclocarpum	probably planted  Enterolobium cyclocarpum	Probably planted cyclocarpum		NONE		Probably planted cyclocarpum
 ```
 
 ### Summary
