@@ -278,6 +278,33 @@ SAME_AS	SAME_AS
 " a bacterial disease.	SAME_AS		bacterial disease	bacterial disease
 ```
 
+### Using GNMatcher for fuzzy match taxa
+
+[GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. All the names found in previous were used in GNMatcher to find misspelling taxa name.
+
+A local installation of GNMatcher was used (docker container) using a [dump of GN database] (http://opendata.globalnames.org/dumps/gnames-latest.tar.gz).
+
+GNMatcher can return more than one result per input. In the case the result with smaller `editDistance` was selected.
+
+```bash
+cat names-index.tsv | cut -f4 | sed 's/^\s*$/NONE/' | sed -e:n -e$\bo -e'N;s/\n/&/1000;to' -ebn -e:o -e'y/\n/,/' | sed 's/,/","/g' | xargs -n1 -d'\n' -i curl -s -X POST localhost:8080/api/v0/matches -H "accept: application/json" -H  "Content-Type: application/json" -d '["{}"]' | jq '.[] | if has("matchItems") then .matchItems | min_by(.editDistance) | .matchString else "" end' | paste names-index.tsv - > names-matched.tsv
+```
+
+```tsv
+SAME_AS	SAME_AS		
+"	SAME_AS			
+" Acourtia thurberi	SAME_AS		Acourtia thurberi	Acourtia thurberi	Acourtia thurberi
+" Fraxinus velutina	SAME_AS		Fraxinus velutina	Fraxinus velutina	Fraxinus velutina
+" Mandeville brachysiphon	SAME_AS		Mandeville brachysiphon	Mandeville brachysiphon	Mandevilla brachysiphon
+" Nolina microcarpa	SAME_AS		Nolina microcarpa	Nolina microcarpa	Nolina
+" Rhus aromatica	SAME_AS		Rhus aromatica	Rhus aromatica	Rhus
+" Sarcomphalus obtusifolius	SAME_AS		Sarcomphalus obtusifolius	Sarcomphalus obtusifolius	Sarcomphalus obtusifolius
+" Schizachyrium sp.	SAME_AS		Schizachyrium	Schizachyrium	Schizachyrium
+" a bacterial disease.	SAME_AS		bacterial disease	Bacterial disease
+```
+
+`mv names-matched.tsv names-index.tsv`
+
 ### Taxonomic name lookup in Catalogue of Life (CoL)
 
 Creating a file with all taxonomic names matched by `nomer` and using `col` (Catalogue of Life) matcher in *names-index.tsv*.
@@ -304,64 +331,129 @@ nomer.schema.input=[{"column":5,"type":"name"}]
 " and (probably planted) Enterolobium cyclocarpum	SAME_AS		probably planted  Enterolobium cyclocarpum	probably planted  Enterolobium cyclocarpum	Probably planted cyclocarpum		NONE		Probably planted cyclocarpum
 ```
 
-### Summary
+### Catalogue of Life Summary
 
-- Total number of records in `interactions-taxa.tsv`: **17,767,670**
+- Total number of names in the index: **1,495,834**
 ```bash
-cat interactions-taxa.tsv | wc -l
-17767670
+cat names-index.tsv | wc -l
+1495834
 ```
-- Total number of records with both (source and target) name matched against CoL: **7,606,289**
+- Total number of names matched in CoL: **322,859**
 ```bash
-cat  interactions-taxa.tsv | cut -f55,65 | grep -v NONE | wc -l
-7606289
+cat  names-index-col.tsv | grep -v NONE | wc -l
+322859
 ```
+
+`cat names-nomer-col.tsv | grep -v NONE | cut -f6,8,10 | head`:
+```tsv
+Acourtia thurberi	HAS_ACCEPTED_NAME	Acourtia thurberi
+Fraxinus velutina	SYNONYM_OF	Fraxinus chinensis subsp. chinensis
+Fraxinus velutina	HAS_ACCEPTED_NAME	Fraxinus velutina
+Nolina microcarpa	HAS_ACCEPTED_NAME	Nolina microcarpa
+Rhus aromatica	HAS_ACCEPTED_NAME	Rhus aromatica
+Sarcomphalus obtusifolius	HAS_ACCEPTED_NAME	Sarcomphalus obtusifolius
+Schizachyrium	HAS_ACCEPTED_NAME	Schizachyrium
+Equisetum	HAS_ACCEPTED_NAME	Equisetum
+Hypochaeris glabra	HAS_ACCEPTED_NAME	Hypochaeris glabra
+Quercus stellata	HAS_ACCEPTED_NAME	Quercus stellata
+```
+
 - Total number of records missing source name in CoL: ** **
 ```bash
-cat  interactions-taxa.tsv | cut -f55 | grep  NONE | wc -l
-
+cat  names-index-col.tsv | grep  NONE | wc -l
+953077
 ```
-- Total number of records missing target name in CoL: **8,491,392 (47.8%)**
+
+`cat names-nomer-col.tsv | grep NONE | cut -f6,8,10 | head`:
+```tsv
+Mandeville brachysiphon	NONE	Mandeville brachysiphon
+Bacterial disease	NONE	Bacterial disease
+Probably planted cyclocarpum	NONE	Probably planted cyclocarpum
+Bench land aur orig finely	NONE	Bench land aur orig finely
+Bench land aur orig finely	NONE	Bench land aur orig finely
+Bromeliads	NONE	Bromeliads
+Hedge	NONE	Hedge
+Melrose apple tree	NONE	Melrose apple tree
+Yshax	NONE	Yshax
+Aroma beans	NONE	Aroma beans
+```
+
+### Counting missing names
+
+`cat names-index-col.tsv | grep NONE | cut -f6 | sort | uniq -c | sort -nr | head -n20`
+```tsv
+65500 Http arctos database museum guid
+  15743 Same slab
+  15034 Http specimens kew org herbarium
+   2713 Fungal
+   2278 Same slide
+   2207 Bacterium
+   1593 The
+   1478 Soil
+   1420 Rocks
+   1385 Rock
+    903 Urn catalog
+    902 Slope
+    814 Bank
+    781 Side
+    751 Steep
+    743 Trunk
+    729 Roadside
+    699 Ground
+    694 Tree
+    620 Top
+```
+
+### Taxonomic name lookup in Catalogue of Life (CoL) - 2nd run using GNMatcher results
+
+`cat names-index.tsv | nomer append col -p nomer.properties > names-index-col-gnmacther.tsv``
+
+- Total number of names matched in CoL: **449,867**
 ```bash
-cat  interactions-taxa.tsv | cut -f55 | grep  NONE | wc -l
-8491392
+cat  names-index-col.tsv | grep -v NONE | wc -l
+449867
 ```
 
+`cat names-nomer-col.tsv | grep -v NONE | cut -f6,8,10 | head`:
+```tsv
+Acourtia thurberi	HAS_ACCEPTED_NAME	Acourtia thurberi
+Fraxinus velutina	SYNONYM_OF	Fraxinus chinensis subsp. chinensis
+Fraxinus velutina	HAS_ACCEPTED_NAME	Fraxinus velutina
+Mandeville brachysiphon	HAS_ACCEPTED_NAME	Mandevilla brachysiphon
+Nolina microcarpa	HAS_ACCEPTED_NAME	Nolina
+Rhus aromatica	HAS_ACCEPTED_NAME	Rhus
+Sarcomphalus obtusifolius	HAS_ACCEPTED_NAME	Sarcomphalus obtusifolius
+Schizachyrium	HAS_ACCEPTED_NAME	Schizachyrium
+Equisetum	HAS_ACCEPTED_NAME	Equisetum
+Aroma beans	HAS_ACCEPTED_NAME	Aroma
+```
 
-### Using GNMatcher for fuzzy match unrecognized taxa
-
-[GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. The names not found in previous step were passed to GNMatcher to find misspelling taxa name.
-
-A local installation of GNMatcher was used (docker container) using a [dump of GN database] (http://opendata.globalnames.org/dumps/gnames-latest.tar.gz).
-
+- Total number of names not matched in CoL: **200,127**
 ```bash
-cat interactions-missing.tsv | cut -f56 | awk '{print "\""$0"\""'} | xargs -I {} -n 1 curl -X POST -H "accept: application/json" -H "Content-Type: application/json" "http://127.0.0.1:8080/api/v0/matches" -d "[\"{}\"]" | jq .
+cat  names-index-col.tsv | grep  NONE | wc -l
+200127
 ```
 
-### Kingdom
-
-We use `nomer` to find the **kingdom** of all `sourceTaxonName` and `targetTaxonName` in the *recognized interactions* records:
-
-`cat interactions_taxa.json.bz2 | bunzip2 | jq -r '.kingdom.name' | sort | uniq -c | sort -nr`
-
-```
-5450716 Plantae
- 798094 Animalia
-  59497 Fungi
-   3854 Chromista
-   1410 
-    694 Protista
-    424 Bacteria
-    329 Protozoa
-    224 Biota
-     27 Hepaticae
+`cat names-nomer-col.tsv | grep NONE | cut -f6,8,10 | head`:
+```tsv
+Fungus	NONE	Fungus
+Buddleia davidii	NONE	Buddleia davidii
+Group	NONE	Group
+Aprica rock	NONE	Aprica
+Black earth	NONE	Black
+Bottle brush now bloom	NONE	Bottle
+Cones	NONE	Cones
+Conifer wood	NONE	Conifer
+Green algae mangrove prop roots	NONE	Green
+Red dog	NONE	Red
 ```
 
-### Unrecognized taxon names
+**GNMatcher + `nomer` CoL produces many false positives matches (eg. `Aroma beans` matches `Aroma` genus).
 
-`cat interactions_taxa.json.bz2 | bunzip2 | jq -r 'select(.path == null) | .norank.none.name' | sort | uniq -c | sort -nr`
+## Normalizing `source` and `target` names of interactions records
 
-[List of unrecognized taxon names](https://github.com/globalbioticinteractions/prestonocene/blob/b3d782d48e8fd6c60c1dc93015593bcf4297e71c/unrecognized_taxon_names.tsv)
+**`sourceTaxa`**:
+`cat ../interactions.tsv.bz2 | cut -f8 | xargs -i -d'\n' grep -Fw -m 1 '{}' names-nomer-col.tsv | cut -f7-16 | paste ../interactions.tsv -
 
 ### TODO's
 
