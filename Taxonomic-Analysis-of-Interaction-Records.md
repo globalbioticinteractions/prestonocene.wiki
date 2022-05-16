@@ -257,7 +257,9 @@ Red dog	NONE	Red
 
 **GNMatcher + `nomer` CoL produces many false positives matches (eg. `Aroma beans` matches `Aroma` genus).
 
-## Normalizing `source` and `target` names of interactions records
+## Mapping names to `source` and `target` columns of interactions records
 
 **`sourceTaxa`**:
-`cat ../interactions.tsv.bz2 | cut -f8 | xargs -i -d'\n' grep -Fw -m 1 '{}' names-nomer-col.tsv | cut -f7-16 | paste ../interactions.tsv -
+`cat interactions.tsv | cut -f8 | xargs -i -d'\n' grep -Fw -m 1 '{}' names-nomer-col.tsv | cut -f7-16 | paste interactions.tsv - > interactions-norm.tsv`
+
+*Running...*
