@@ -165,7 +165,7 @@ Hypochaeris glabra	HAS_ACCEPTED_NAME	Hypochaeris glabra
 Quercus stellata	HAS_ACCEPTED_NAME	Quercus stellata
 ```
 
-- Total number of records missing source name in CoL: ** **
+- Total number of names **not** matched in CoL: ** **
 ```bash
 cat  names-index-col.tsv | grep  NONE | wc -l
 953077
