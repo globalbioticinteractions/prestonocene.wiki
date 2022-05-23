@@ -262,4 +262,12 @@ Red dog	NONE	Red
 **`sourceTaxa`**:
 `cat interactions.tsv | cut -f8 | xargs -i -d'\n' grep -Fw -m 1 '{}' names-nomer-col.tsv | cut -f7-16 | paste interactions.tsv - > interactions-norm.tsv`
 
-*Running...*
+**`targetTaxa`**:
+`cat interactions-norm.tsv | cut -f29 | xargs -i -d'\n' grep -Fw -m 1 '{}' names-nomer-col.tsv | cut -f7-16 | paste interactions-norm.tsv - > interactions-norm2.tsv`
+
+`mv interactions-norm2.tsv interactions-norm.tsv`
+
+`head -n1 interactions-norm.tsv`:
+```tsv
+c8b78a5bccd176bb8fcedda9e524715fd608a7b9239d05583d40d18e50bed7f8	https://en.wiktionary.org/wiki/support	5d7d7493-9078-4f49-bd94-34bd1e0b7611		USON	b0f40a47-060e-44e0-a38b-2d9af2293648	UNISON		Amoreuxia palmatifida			Plantae | Magnoliophyta | Malvales | Bixaceae | Amoreuxia | Amoreuxia palmatifida	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Bursera fagaroides												PreservedSpecimen	2004-09-04T00:00:00Z	28.9849	-110.952		Cerro Agua Lurca		https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	local	hash://sha256/002d7f3e3148965d09d33f552b42ec5f050c783e2cc4577b415f8cd0fc5bf198 via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///media/external/projects/globi-dwca-index/data/002d7f3e3148965d09d33f552b42ec5f050c783e2cc4577b415f8cd0fc5bf198/./			0.12.4	Amoreuxia palmatifida	SYNONYM_OF	COL:WNKR	Cochlospermum palmatifidum	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Malvales | Cochlospermaceae | Cochlospermum | Cochlospermum palmatifidum	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3HP | COL:624CS | COL:3RQ6 | COL:WNKR	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/WNKR	Bursera	HAS_ACCEPTED_NAME	COL:5X5SF	Bursera fagaroides	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Sapindales | Burseraceae | Bursera | Bursera fagaroides	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3ZY | COL:7GV | COL:62HRS | COL:5X5SF	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/5X5SF
+```
