@@ -1,9 +1,9 @@
 # Interactions by Taxa
 
-## List all names found in `interactions.tsv`:
+## 1) List all names found in `interactions.tsv`:
 
 ```bash
-cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq -c | sort -nr > names.tsv
+cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq > names.tsv
 ```
 
 ```tsv
@@ -18,29 +18,32 @@ cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq -c | so
 " a bacterial disease.
 ```
 
-## Clean taxonomic names
-
-Removing stop words and other common words from taxonomic names using `globi-correct` matcher in `nomer`:
-
-`cat names.tsv | nomer append globi-correct -p nomer.properties > names-index.tsv`
-
-**`names-index.tsv`**: is the index of original names to normalized names
-
-```tsv
-"	SAME_AS									
-" Acourtia thurberi	SAME_AS		Acourtia thurberi							
-" Fraxinus velutina	SAME_AS		Fraxinus velutina							
-" Mandeville brachysiphon	SAME_AS		Mandeville brachysiphon							
-" Nolina microcarpa	SAME_AS		Nolina microcarpa							
-" Rhus aromatica	SAME_AS		Rhus aromatica							
-" Sarcomphalus obtusifolius	SAME_AS		Sarcomphalus obtusifolius							
-" Schizachyrium sp.	SAME_AS		Schizachyrium							
-" a bacterial disease.	SAME_AS		bacterial disease		
+### Number of names
+```
+cat names.tsv | wc -l 
+1957706
 ```
 
-## Find taxonomic names
+## 2) Clean taxonomic names
 
-[GNFinder](https://github.com/gnames/gnfinder) was used to find taxonomic names in the cleaned column (globi-correct output)
+Remove non-ascii character from names:
+`cat names.tsv | sed 's/[^a-zA-Z[:space:]-]//g' | sed 's/^[[:space:]]//g' | sed 's/[[:space:]]$//g'| paste names.tsv - > names-clean.tsv`
+
+```tsv
+ pseudosericea × Potentilla jepsonii	pseudosericea  Potentilla jepsonii
+"	
+" Acourtia thurberi	Acourtia thurberi
+" Fraxinus velutina	Fraxinus velutina
+" Mandeville brachysiphon	Mandeville brachysiphon
+" Nolina microcarpa	Nolina microcarpa
+" Rhus aromatica	Rhus aromatica
+" Sarcomphalus obtusifolius	Sarcomphalus obtusifolius
+" Schizachyrium sp.	Schizachyrium sp
+```
+
+## 3) Find taxonomic names
+
+[GNFinder](https://github.com/gnames/gnfinder) was used to find taxonomic names in the cleaned names (column 2 in `names-clean.tsv`)
 A docker container was created to provide access to GNFinder API at `localhost:8000/api/v0/find`
 
 The follow script was used to find and expand the index of taxonomic names:
@@ -50,27 +53,20 @@ The follow script was used to find and expand the index of taxonomic names:
 
 findname() {
         IFS=$'\n'
-	line="$(echo -e $1| sed -e 's/[[:space:]]*$//')"
-#	line=${line%$'\n'}
-	NAMES=$(echo $line | cut -f4 | xargs -0 -I {} -n 1  curl -s -X POST "http://localhost:8000/api/v0/find" -H  "accept: application/json" -H  "Content-Type: applicatio
-n/json" -d '{"text":"{}"}' | jq -r 'try .names[].name catch ""')
+	line="$1"
+	NAMES=( $(echo $line | cut -f2 | xargs -I {} -n 1  curl -s -X POST "http://localhost:8000/api/v0/find" -H  "accept: application/json" -H  "Content-Type: application/json" -d '{"text":"{}"}' | jq -r 'try .names[].name catch ""') )
 	
-	SOURCE=${NAMES:-$(echo $line | cut -f4)}
-
+	SOURCE=( ${NAMES[@]:-"NONE"} )
         for s in "${SOURCE[@]}"
         do
-		echo -e "$line\t$s\n"
+		echo -e "$line\t$s"
         done
 }
 export -f findname
-
-cat "$@" | parallel -j4 -k findname
+cat "$@" | parallel -j`nproc` -k findname
 ```
 
-```bash
-./gnfinder.sh names-index.tsv > names-index-expanded.tsv
-mv names-index-expanded.tsv names-index.tsv
-```
+Run: `./gnfinder.sh names-clean.tsv > names-gnfinder.tsv`
 
 ```tsv
 SAME_AS	SAME_AS
@@ -87,7 +83,7 @@ SAME_AS	SAME_AS
 
 ## Using GNMatcher for fuzzy match taxa
 
-[GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. All the names found in previous were used in GNMatcher to find misspelling taxa name.
+[GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. All the names found in previous step were used in GNMatcher to find misspelling taxa names.
 
 A local installation of GNMatcher was used (docker container) using a [dump of GN database] (http://opendata.globalnames.org/dumps/gnames-latest.tar.gz).
 
