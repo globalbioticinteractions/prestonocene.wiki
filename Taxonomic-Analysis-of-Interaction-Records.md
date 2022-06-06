@@ -66,19 +66,19 @@ export -f findname
 cat "$@" | parallel -j`nproc` -k findname
 ```
 
-Run: `./gnfinder.sh names-clean.tsv > names-gnfinder-3.tsv`
+Run: `./gnfinder.sh names-clean-2.tsv > names-gnfinder-3.tsv`
 
 ```tsv
-SAME_AS	SAME_AS
-"	SAME_AS	
-" Acourtia thurberi	SAME_AS		Acourtia thurberi	Acourtia thurberi
-" Fraxinus velutina	SAME_AS		Fraxinus velutina	Fraxinus velutina
-" Mandeville brachysiphon	SAME_AS		Mandeville brachysiphon	Mandeville brachysiphon
-" Nolina microcarpa	SAME_AS		Nolina microcarpa	Nolina microcarpa
-" Rhus aromatica	SAME_AS		Rhus aromatica	Rhus aromatica
-" Sarcomphalus obtusifolius	SAME_AS		Sarcomphalus obtusifolius	Sarcomphalus obtusifolius
-" Schizachyrium sp.	SAME_AS		Schizachyrium	Schizachyrium
-" a bacterial disease.	SAME_AS		bacterial disease	bacterial disease
+ pseudosericea × Potentilla jepsonii	pseudosericea  Potentilla jepsonii	Potentilla jepsonii
+" Acourtia thurberi	Acourtia thurberi	Acourtia thurberi
+" Fraxinus velutina	Fraxinus velutina	Fraxinus velutina
+" Mandeville brachysiphon	Mandeville brachysiphon	Mandeville brachysiphon
+" Nolina microcarpa	Nolina microcarpa	Nolina microcarpa
+" Rhus aromatica	Rhus aromatica	Rhus aromatica
+" Sarcomphalus obtusifolius	Sarcomphalus obtusifolius	Sarcomphalus obtusifolius
+" Schizachyrium sp.	Schizachyrium sp	Schizachyrium
+" and (probably planted) Enterolobium cyclocarpum	and probably planted Enterolobium cyclocarpum	Enterolobium cyclocarpum
+"(occasional) Hydrodiction utriculatum"	occasional Hydrodiction utriculatum	Hydrodiction utriculatum
 ```
 
 **Number of names found by `GNFinder`**: 1,074,025 (~55%)
@@ -129,26 +129,16 @@ cat names-gnfinder-3.tsv | cut -f3 | sed -e:n -e$\bo -e'N;s/\n/&/5000;to' -ebn -
 
 Creating a file with all taxonomic names matched by `nomer` and using `col` (Catalogue of Life) matcher in *names-index.tsv*.
 
-`cat names-index.tsv | nomer append col -p nomer.properties > names-index-col.tsv`
+`cat names-gnmatcher-4.tsv | nomer append col -p nomer.properties > names-col-5.tsv`
 
 `nomer.properties`:
 ```properties
 ...
-nomer.schema.input=[{"column":5,"type":"name"}]
+nomer.schema.input=[{"column":3,"type":"name"}]
 ...
 ```
 
 ```tsv
-" Acourtia thurberi	SAME_AS		Acourtia thurberi	Acourtia thurberi	Acourtia thurberi	Acourtia thurberi	HAS_ACCEPTED_NAME	COL:9J35	Acourtia thurberi	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Asterales | Asteraceae | Mutisioideae | Acourtia | Acourtia thurberi	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:ST | COL:622TP | COL:JXP | COL:N7P | COL:9J35	unranked | kingdom | phylum | class | order | family | subfamily | genus | species	https://www.catalogueoflife.org/data/taxon/9J35	
-" Fraxinus velutina	SAME_AS		Fraxinus velutina	Fraxinus velutina	Fraxinus velutina	Fraxinus velutina	SYNONYM_OF	COL:7K576	Fraxinus chinensis subsp. chinensis	subspecies		Biota | Plantae | Tracheophyta | Magnoliopsida | Lamiales | Oleaceae | Fraxinus | Fraxinus chinensis | Fraxinus chinensis subsp. chinensis	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3F4 | COL:DK4 | COL:4L2N | COL:6JMRF | COL:7K576	unranked | kingdom | phylum | class | order | family | genus | species | subspecies	https://www.catalogueoflife.org/data/taxon/7K576	
-" Fraxinus velutina	SAME_AS		Fraxinus velutina	Fraxinus velutina	Fraxinus velutina	Fraxinus velutina	HAS_ACCEPTED_NAME	COL:6JM32	Fraxinus velutina	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Lamiales | Oleaceae | Fraxinus | Fraxinus velutina	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3F4 | COL:DK4 | COL:4L2N | COL:6JM32	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/6JM32	
-" Mandeville brachysiphon	SAME_AS		Mandeville brachysiphon	Mandeville brachysiphon	Mandeville brachysiphon	Mandevilla brachysiphon	NONE		Mandeville brachysiphon							
-" Nolina microcarpa	SAME_AS		Nolina microcarpa	Nolina microcarpa	Nolina microcarpa	Nolina	HAS_ACCEPTED_NAME	COL:73YXZ	Nolina microcarpa	species		Biota | Plantae | Tracheophyta | Liliopsida | Asparagales | Asparagaceae | Nolina | Nolina microcarpa	COL:5T6MX | COL:P | COL:TP | COL:L2L | COL:SP | COL:6T3 | COL:64Q8 | COL:73YXZ	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/73YXZ	
-" Rhus aromatica	SAME_AS		Rhus aromatica	Rhus aromatica	Rhus aromatica	Rhus	HAS_ACCEPTED_NAME	COL:4SMXR	Rhus aromatica	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Sapindales | Anacardiaceae | Rhus | Rhus aromatica	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3ZY | COL:6CK | COL:63QFF | COL:4SMXR	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/4SMXR	
-" Sarcomphalus obtusifolius	SAME_AS		Sarcomphalus obtusifolius	Sarcomphalus obtusifolius	Sarcomphalus obtusifolius	Sarcomphalus obtusifolius	HAS_ACCEPTED_NAME	COL:79M58	Sarcomphalus obtusifolius	species		Biota | Plantae | Tracheophyta | Magnoliopsida | Rosales | Rhamnaceae | Sarcomphalus | Sarcomphalus obtusifolius	COL:5T6MX | COL:P | COL:TP | COL:MG | COL:3Z6 | COL:FN6 | COL:7CFM | COL:79M58	unranked | kingdom | phylum | class | order | family | genus | species	https://www.catalogueoflife.org/data/taxon/79M58	
-" Schizachyrium sp.	SAME_AS		Schizachyrium	Schizachyrium	Schizachyrium	Schizachyrium	HAS_ACCEPTED_NAME	COL:63RDS	Schizachyrium	genus		Biota | Plantae | Tracheophyta | Liliopsida | Poales | Poaceae | Schizachyrium	COL:5T6MX | COL:P | COL:TP | COL:L2L | COL:627VM | COL:627FW | COL:63RDS	unranked | kingdom | phylum | class | order | family | genus	https://www.catalogueoflife.org/data/taxon/63RDS	
-" a bacterial disease.	SAME_AS		bacterial disease	bacterial disease	Bacterial disease		NONE		Bacterial disease			
-" and (probably planted) Enterolobium cyclocarpum	SAME_AS		probably planted  Enterolobium cyclocarpum	probably planted  Enterolobium cyclocarpum	Probably planted cyclocarpum		NONE		Probably planted cyclocarpum
 ```
 
 ## Catalogue of Life Summary
