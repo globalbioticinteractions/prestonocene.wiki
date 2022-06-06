@@ -3,7 +3,7 @@
 ## 1) List all names found in `interactions.tsv`:
 
 ```bash
-cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq > names.tsv
+cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq > names-1.tsv
 ```
 
 ```tsv
@@ -27,7 +27,7 @@ cat names.tsv | wc -l
 ## 2) Clean taxonomic names
 
 Remove non-ascii character from names:
-`cat names.tsv | sed 's/[^a-zA-Z[:space:]-]//g' | sed 's/^[[:space:]]//g' | sed 's/[[:space:]]$//g'| paste names.tsv - > names-clean.tsv`
+`cat names.tsv | sed 's/[^a-zA-Z[:space:]-]//g' | sed 's/^[[:space:]]//g' | sed 's/[[:space:]]$//g'| paste names.tsv - > names-clean-2.tsv`
 
 ```tsv
  pseudosericea × Potentilla jepsonii	pseudosericea  Potentilla jepsonii
@@ -43,7 +43,7 @@ Remove non-ascii character from names:
 
 ## 3) Find taxonomic names
 
-[GNFinder](https://github.com/gnames/gnfinder) was used to find taxonomic names in the cleaned names (column 2 in `names-clean.tsv`)
+[GNFinder](https://github.com/gnames/gnfinder) was used to find taxonomic names in the cleaned names (second column in `names-clean-2.tsv`)
 A docker container was created to provide access to GNFinder API at `localhost:8000/api/v0/find`
 
 The follow script was used to find and expand the index of taxonomic names:
@@ -66,7 +66,7 @@ export -f findname
 cat "$@" | parallel -j`nproc` -k findname
 ```
 
-Run: `./gnfinder.sh names-clean.tsv > names-gnfinder.tsv`
+Run: `./gnfinder.sh names-clean.tsv > names-gnfinder-3.tsv`
 
 ```tsv
 SAME_AS	SAME_AS
@@ -81,32 +81,49 @@ SAME_AS	SAME_AS
 " a bacterial disease.	SAME_AS		bacterial disease	bacterial disease
 ```
 
+**Number of names found by `GNFinder`**: 1,074,025 (~55%)
+```
+cat names-gnfinder-3.tsv | wc -l
+1074025
+```
+
+## Names not found by `GNFinder`
+
+```tsv
+K | Herbarium | K000706704 | http://specimens.kew.org/herbarium/K000706704	K  Herbarium  K  httpspecimenskeworgherbariumNONE
+the side of the levada	the side of the levada	NONE
+rock cliff at summit	rock cliff at summit	NONE
+Q. arizonicus	Q arizonicus	NONE
+http://arctos.database.museum/guid/UAM:Mamm:78557	httparctosdatabasemuseumguidUAMMamm	NONE
+decaying organic manure	decaying organic manure	NONE
+K | Herbarium | K000621156 | http://specimens.kew.org/herbarium/K000621156	K  Herbarium  K  httpspecimenskeworgherbariumNONE
+open sand just E of the community	open sand just E of the community	NONE
+rotten stumps in temperate rainforest.	rotten stumps in temperate rainforest	NONE
+NW side of red sandhill.	NW side of red sandhill	NONE
+```
+
+**Number of unrecognized names:** 1,052,306
+```bash
+cat names-gnfinder-3-none.tsv | wc -l 
+1052306
+```
+
 ## Using GNMatcher for fuzzy match taxa
 
 [GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. All the names found in previous step were used in GNMatcher to find misspelling taxa names.
 
 A local installation of GNMatcher was used (docker container) using a [dump of GN database] (http://opendata.globalnames.org/dumps/gnames-latest.tar.gz).
 
-GNMatcher can return more than one result per input. In the case the result with smaller `editDistance` was selected.
+GNMatcher can return more than one result per input. The result with smallest `editDistance` was selected.
 
 ```bash
-cat names-index.tsv | cut -f4 | sed 's/^\s*$/NONE/' | sed -e:n -e$\bo -e'N;s/\n/&/1000;to' -ebn -e:o -e'y/\n/,/' | sed 's/,/","/g' | xargs -n1 -d'\n' -i curl -s -X POST localhost:8080/api/v0/matches -H "accept: application/json" -H  "Content-Type: application/json" -d '["{}"]' | jq '.[] | if has("matchItems") then .matchItems | min_by(.editDistance) | .matchString else "" end' | paste names-index.tsv - > names-matched.tsv
+cat names-gnfinder-3.tsv | cut -f3 | sed -e:n -e$\bo -e'N;s/\n/&/5000;to' -ebn -e:o -e'y/\n/,/' | sed 's/,/","/g' | xargs -n1 -d'\n' -i curl -s -X POST localhost:8080/api/v0/matches -H "accept: application/json" -H  "Content-Type: application/json" -d '["{}"]' | jq '.[] | if has("matchItems") then .matchItems | min_by(.editDistance) | .matchString else .input end' | paste names-gnfinder-3.tsv - > names-gnmatcher-4.tsv
 ```
 
-```tsv
-SAME_AS	SAME_AS		
-"	SAME_AS			
-" Acourtia thurberi	SAME_AS		Acourtia thurberi	Acourtia thurberi	Acourtia thurberi
-" Fraxinus velutina	SAME_AS		Fraxinus velutina	Fraxinus velutina	Fraxinus velutina
-" Mandeville brachysiphon	SAME_AS		Mandeville brachysiphon	Mandeville brachysiphon	Mandevilla brachysiphon
-" Nolina microcarpa	SAME_AS		Nolina microcarpa	Nolina microcarpa	Nolina
-" Rhus aromatica	SAME_AS		Rhus aromatica	Rhus aromatica	Rhus
-" Sarcomphalus obtusifolius	SAME_AS		Sarcomphalus obtusifolius	Sarcomphalus obtusifolius	Sarcomphalus obtusifolius
-" Schizachyrium sp.	SAME_AS		Schizachyrium	Schizachyrium	Schizachyrium
-" a bacterial disease.	SAME_AS		bacterial disease	Bacterial disease
+**Number of names matched: 1,074,025**
+```cat names-gnmatcher-4.tsv | wc -l
+1074025
 ```
-
-`mv names-matched.tsv names-index.tsv`
 
 ## Taxonomic name lookup in Catalogue of Life (CoL)
 
