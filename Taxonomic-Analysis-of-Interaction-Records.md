@@ -20,7 +20,7 @@ cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq > names
 
 ### Number of names
 ```
-cat names.tsv | wc -l 
+cat names.tsv | wc -l
 1957706
 ```
 
@@ -31,7 +31,7 @@ Remove non-ascii character from names:
 
 ```tsv
  pseudosericea × Potentilla jepsonii	pseudosericea  Potentilla jepsonii
-"	
+"
 " Acourtia thurberi	Acourtia thurberi
 " Fraxinus velutina	Fraxinus velutina
 " Mandeville brachysiphon	Mandeville brachysiphon
@@ -55,7 +55,7 @@ findname() {
         IFS=$'\n'
 	line="$1"
 	NAMES=( $(echo $line | cut -f2 | xargs -I {} -n 1  curl -s -X POST "http://localhost:8000/api/v0/find" -H  "accept: application/json" -H  "Content-Type: application/json" -d '{"text":"{}"}' | jq -r 'try .names[].name catch ""') )
-	
+
 	SOURCE=( ${NAMES[@]:-"NONE"} )
         for s in "${SOURCE[@]}"
         do
@@ -87,7 +87,7 @@ cat names-gnfinder-3.tsv | wc -l
 1074025
 ```
 
-## Names not found by `GNFinder`
+### Names not found by `GNFinder`
 
 ```tsv
 K | Herbarium | K000706704 | http://specimens.kew.org/herbarium/K000706704	K  Herbarium  K  httpspecimenskeworgherbariumNONE
@@ -104,11 +104,11 @@ NW side of red sandhill.	NW side of red sandhill	NONE
 
 **Number of unrecognized names:** 1,052,306
 ```bash
-cat names-gnfinder-3-none.tsv | wc -l 
+cat names-gnfinder-3-none.tsv | wc -l
 1052306
 ```
 
-## Using GNMatcher for fuzzy match taxa
+## 4) Using GNMatcher for fuzzy match taxa
 
 [GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. All the names found in previous step were used in GNMatcher to find misspelling taxa names.
 
@@ -125,39 +125,89 @@ cat names-gnfinder-3.tsv | cut -f3 | sed -e:n -e$\bo -e'N;s/\n/&/5000;to' -ebn -
 1074025
 ```
 
-## Taxonomic name lookup in Catalogue of Life (CoL)
+## 5) Lookup of names in different taxonomies
 
-Creating a file with all taxonomic names matched by `nomer` and using `col` (Catalogue of Life) matcher in *names-index.tsv*.
+Using `nomer` to find taxon names in different taxonomies matchers.
 
-`cat names-gnmatcher-4.tsv | nomer append col -p nomer.properties > names-col-5.tsv`
 
-`nomer.properties`:
+First `nomer.properties` was changed to use third column as input (`GNFinder` output):
+```properties
+...
+nomer.schema.input=[{"column":2,"type":"name"}]
+...
+```
+
+After that, `nomer.properties` was changed to use the fourth column as input (`GNMatcher` output):
 ```properties
 ...
 nomer.schema.input=[{"column":3,"type":"name"}]
 ...
 ```
 
+### 5.1) Taxonomic name lookup in Catalogue of Life (CoL)
+
+Creating a file with all taxonomic names matched by `nomer` and using `col` (Catalogue of Life) matcher in *names-gnmatcher-4.tsv*.
+
+`cat names-gnmatcher-4.tsv | nomer append col -p nomer.properties > names-col-cX-5.tsv`, where cX is c3 (third column as input) or c4 (fourth column was input).
+
+#### Catalogue of Life Summary
+
+**Third column as input (`GNFinder` output):**
+- Total number of unique names in the index: **452,430**
+```bash
+cat names-col-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+452430
+```
+
+- Total number of names matched in CoL: **266,758** (58.9%)
+```bash
+grep -v NONE names-col-c3-5.tsv| cut -f3 | sort | uniq | wc -l
+266758
+```
+
+- Total number of unmatched names in CoL:**185,672** (41.1%)
+
+```bash
+grep NONE names-col-c3-5.tsv| cut -f3 | sort | uniq | wc -l
+185672
+```
+
+`grep NONE names-col-c3-5.tsv | cut -f7 | head`:
 ```tsv
+Mandeville brachysiphon
+Hydrodiction utriculatum
+Eurypterus
+Inocaulis
+Boemerica cylindrica
+Bossiella chiloensis
+Buddleia davidii
+Crescentea alata
+Dunderbergia granulosa
+Duneus garryana
 ```
 
-### Catalogue of Life Summary
+**Fourth column as input (`GNMatcher` output):**
 
-- Total number of names in the index: **1,226,760**
+- Total number of unique names in the index: **302,145**
 ```bash
-cat names-col-5.tsv | wc -l
-1226760
+cat names-col-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+302145
 ```
 
-- Total number of names matched in CoL: **1,063,436** (86,7%)
+- Total number of names matched in CoL: **1,063,436** (69.3%)
 ```bash
-grep -v NONE names-col-5.tsv| wc -l
-1063436
+grep -v NONE names-col-c4-5.tsv| cut -f4 | sort | uniq | wc -l
+209294
 ```
 
-- Total number of unmatched names in CoL:**163,324** (13,3%)
+- Total number of unmatched names in CoL:**163,324** (30.7%)
 
-`grep NONE names-col-5.tsv | cut -f7 | head`:
+```bash
+grep NONE names-col-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+92851
+```
+
+`grep NONE names-col-c4-5.tsv | cut -f7 | head`:
 ```tsv
 Hydrodiction utriculatum
 Eurypterus
@@ -171,39 +221,69 @@ Erineum
 Erineum
 ```
 
-## Taxonomic name lookup in GBIF
+### 5.2) Taxonomic name lookup in GBIF
 
 Creating a file with all taxonomic names matched by `nomer` and using `gbif` (GBIF) matcher in *names-gnmatcher-4.tsv*.
 
 `cat names-gnmatcher-4.tsv | nomer append col -p nomer.properties > names-gbif-5.tsv`
 
-`nomer.properties`:
-```properties
-...
-nomer.schema.input=[{"column":3,"type":"name"}]
-...
+#### GBIF Summary
+
+**Using third column:**
+
+- Total number of unique names in `names-gbif-c4-5.tsv`: **452,432**
+```bash
+cat names-gbif-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+452432
 ```
 
+- Total number of names matched in GBIF: **317,349** (70.14%)
+```bash
+grep -v NONE names-gbif-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+317349
+```
+
+- Total number of unmatched names in GBIF: **135,083** (29.86%)
+
+```bash
+grep NONE names-gbif-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+135083
+```
+`grep NONE names-gbif-c3-5.tsv | cut -f7 | head`:
 ```tsv
+Mandeville brachysiphon
+Hydrodiction utriculatum
+Boemerica cylindrica
+Buddleia davidii
+Crescentea alata
+Dunderbergia granulosa
+Duneus garryana
+Onothera hookeri
+Lefachigo pinnata
+Platanthera convallariaefolia var dilatatoides
 ```
 
-## GBIF Summary
+**Using fourth column:**
 
-- Total number of names in the index: **1,622,245**
+- Total number of unique names in `names-gbif-c4-5.tsv`: **302,146**
 ```bash
-cat names-gbif-5.tsv | wc -l
-1622245
+cat names-gbif-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+302146
 ```
 
-- Total number of names matched in GBIF: **1,561,769** (92,3%)
+- Total number of names matched in GBIF: **262,431** (86.85%)
 ```bash
-grep -v NONE names-gbif-5.tsv| wc -l
-1561769
+grep -v NONE names-gbif-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+262431
 ```
 
-- Total number of unmatched names in GBIF:**60,476** (3,7%)
+- Total number of unmatched names in GBIF: **39,715** (13.15%)
 
-`grep NONE names-gbif-5.tsv | cut -f7 | head`:
+```bash
+grep NONE names-gbif-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+39715
+```
+`grep NONE names-gbif-c4-5.tsv | cut -f7 | head`:
 ```tsv
 Hydrodiction utriculatum
 Boemerica cylindrica
@@ -217,79 +297,207 @@ Platanthera convallariaefolia
 Platanthera convallariaefolia
 ```
 
-## Counting missing names
 
-`cat names-index-col.tsv | grep NONE | cut -f6 | sort | uniq -c | sort -nr | head -n20`
-```tsv
-65500 Http arctos database museum guid
-  15743 Same slab
-  15034 Http specimens kew org herbarium
-   2713 Fungal
-   2278 Same slide
-   2207 Bacterium
-   1593 The
-   1478 Soil
-   1420 Rocks
-   1385 Rock
-    903 Urn catalog
-    902 Slope
-    814 Bank
-    781 Side
-    751 Steep
-    743 Trunk
-    729 Roadside
-    699 Ground
-    694 Tree
-    620 Top
-```
+### 5.3) Taxonomic name lookup in ITIS
 
-## Taxonomic name lookup in Catalogue of Life (CoL) - 2nd run using GNMatcher results
+Creating a file with all taxonomic names matched by `nomer` and using `itis` (ITIS) matcher in *names-gnmatcher-4.tsv*.
 
-`cat names-index.tsv | nomer append col -p nomer.properties > names-index-col-gnmacther.tsv``
+`cat names-gnmatcher-4.tsv | nomer append itis -p nomer.properties > names-itis-5.tsv`
 
-- Total number of names matched in CoL: **449,867**
+#### ITIS Summary
+
+**Using third column:**
+
+- Total number of unique names in `names-itis-c4-5.tsv`: **452,430**
 ```bash
-cat  names-index-col.tsv | grep -v NONE | wc -l
-449867
+cat names-itis-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+452430
 ```
 
-`cat names-nomer-col.tsv | grep -v NONE | cut -f6,8,10 | head`:
-```tsv
-Acourtia thurberi	HAS_ACCEPTED_NAME	Acourtia thurberi
-Fraxinus velutina	SYNONYM_OF	Fraxinus chinensis subsp. chinensis
-Fraxinus velutina	HAS_ACCEPTED_NAME	Fraxinus velutina
-Mandeville brachysiphon	HAS_ACCEPTED_NAME	Mandevilla brachysiphon
-Nolina microcarpa	HAS_ACCEPTED_NAME	Nolina
-Rhus aromatica	HAS_ACCEPTED_NAME	Rhus
-Sarcomphalus obtusifolius	HAS_ACCEPTED_NAME	Sarcomphalus obtusifolius
-Schizachyrium	HAS_ACCEPTED_NAME	Schizachyrium
-Equisetum	HAS_ACCEPTED_NAME	Equisetum
-Aroma beans	HAS_ACCEPTED_NAME	Aroma
-```
-
-- Total number of names not matched in CoL: **200,127**
+- Total number of names matched in ITIS: **317,349** (26.59%)
 ```bash
-cat  names-index-col.tsv | grep  NONE | wc -l
-200127
+grep -v NONE names-itis-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+106709
 ```
 
-`cat names-nomer-col.tsv | grep NONE | cut -f6,8,10 | head`:
+- Total number of unmatched names in ITIS: **135,083** (76.41%)
+
+```bash
+grep NONE names-itis-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+230760
+```
+`grep NONE names-itis-c3-5.tsv | cut -f7 | head`:
 ```tsv
-Fungus	NONE	Fungus
-Buddleia davidii	NONE	Buddleia davidii
-Group	NONE	Group
-Aprica rock	NONE	Aprica
-Black earth	NONE	Black
-Bottle brush now bloom	NONE	Bottle
-Cones	NONE	Cones
-Conifer wood	NONE	Conifer
-Green algae mangrove prop roots	NONE	Green
-Red dog	NONE	Red
+Mandeville brachysiphon
+Sarcomphalus obtusifolius
+Hydrodiction utriculatum
+Allocetraria oakesiana
+Eurypterus
+Inocaulis
+Boemerica cylindrica
+Buddleia davidii
+Berlinia
+Brachystegia
 ```
 
-**GNMatcher + `nomer` CoL produces many false positives matches (eg. `Aroma beans` matches `Aroma` genus).
+**Using fourth column:**
 
-## Mapping names to `source` and `target` columns of interactions records
+- Total number of unique names in `names-itis-c4-5.tsv`: **302,145**
+```bash
+cat names-itis-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+302145
+```
+
+- Total number of names matched in ITIS: **85,984** (28.46%)
+```bash
+grep -v NONE names-itis-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+85984
+```
+
+- Total number of unmatched names in ITIS: **216,161** (71.54%)
+
+```bash
+grep NONE names-itis-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+216161
+```
+`grep NONE names-itis-c4-5.tsv | cut -f7 | head`:
+```tsv
+Sarcomphalus obtusifolius
+Hydrodiction utriculatum
+Allocetraria oakesiana
+Eurypterus
+Inocaulis
+Boemerica cylindrica
+Buddleia davidii
+Berlinia
+Brachystegia
+Dunderbergia granulosa
+```
+
+### 5.3) Taxonomic name lookup in Open Tree of Life (OTT)
+
+Creating a file with all taxonomic names matched by `nomer` and using `ott` (Open Tree of Life) matcher in *names-gnmatcher-4.tsv*.
+
+`cat names-gnmatcher-4.tsv | nomer append itis -p nomer.properties > names-ott-5.tsv`
+
+#### OTT Summary
+
+**Using third column:**
+
+- Total number of unique names in `names-ott-c3-5.tsv`: **452,430**
+```bash
+cat names-ott-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+452430
+```
+
+- Total number of names matched in OTT: **250,712** (54.42%)
+```bash
+grep -v NONE names-ott-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+250712
+```
+
+- Total number of unmatched names in OTT: **201,718** (44.58%)
+
+```bash
+grep NONE names-ott-c3-5.tsv | cut -f3 | sort | uniq | wc -l
+201718
+```
+`grep NONE names-ott-c3-5.tsv | cut -f7 | head`:
+```tsv
+Mandeville brachysiphon
+Hydrodiction utriculatum
+Boemerica cylindrica
+Buddleia davidii
+Crescentea alata
+Dunderbergia granulosa
+Duneus garryana
+Onothera hookeri
+Lefachigo pinnata
+Platanthera convallariaefolia var dilatatoides
+```
+
+**Using fourth column:**
+
+- Total number of unique names in `names-ott-c4-5.tsv`: **302,145**
+```bash
+cat names-ott-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+302145
+```
+
+- Total number of names matched in OTT: **198,057** (65.55%)
+```bash
+grep -v NONE names-ott-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+198057
+```
+
+- Total number of unmatched names in OTT: **104,088** (34.45%)
+
+```bash
+grep NONE names-ott-c4-5.tsv | cut -f4 | sort | uniq | wc -l
+104088
+```
+`grep NONE names-ott-c4-5.tsv | cut -f7 | head`:
+```tsv
+Hydrodiction utriculatum
+Boemerica cylindrica
+Buddleia davidii
+Dunderbergia granulosa
+Duneus garryana
+Camptothecium pinnatifidum
+Haliplus transversus
+Onothera
+Lefachigo pinnata
+Megachile chomskyi
+```
+
+## 6) Merging results of taxon matchers
+
+The third column of `names-gnmatcher-4.tsv` contains the output of `GNFinder`, these names are more completed than the names in the fourth column (`GNMatcher` output), since `GNMatcher` tries to match higher ranks when the provided input does not match any name in database. However, `GNMatcher` can correct misspeling names and then `nomer` can find matches for the corrected names.
+
+In order to have most of the names normalized by `nomer` we combined the restuls of using `nomer` with `GNFinder` as input and the results of `nomer` with `GNMatcher` as input.
+The order of matchers used to get a final list of normalized names were:
+
+- GBIF (best number of hits)
+- COL
+- OTT
+- ITIS
+
+### 6.1) Combine results of `nomer`
+
+
+```bash
+grep -h -v NONE names-gbif-c3-5.tsv names-gbif-c4-5.tsv names-col-c3-5.tsv names-col-c4-5.tsv \
+names-ott-c3-5.tsv names-ott-c4-5.tsv names-itis-c3-5.tsv names-itis-c4-5.tsv > aux.tsv
+cat aux.tsv | sort | uniq > names-index.tsv
+```
+
+**Total number of unique names in `names-gnmatcher-4.tsv`: 302,146**
+```bash
+cat names-gnmatcher-4.tsv | cut -f4 | sort | uniq | wc -l
+302146
+```
+
+**Total number of unique names in the `index`: 291,862** (90.73%)
+```bash
+cat names-index.tsv | cut -f4 | sort | uniq | wc -l
+274134
+```
+
+**Total number of unregonized names: **
+
+### 6.2) Using Global Names Matcher (online)
+
+Global Names Matcher is an online matcher and it is much slower than other matchers.
+The GN matcher was used to normalized names not found by any of previous matchers.
+
+```bash
+grep -h NONE names-gbif-c3-5.tsv names-gbif-c4-5.tsv names-col-c3-5.tsv names-col-c4-5.tsv \
+names-ott-c3-5.tsv names-ott-c4-5.tsv names-itis-c3-5.tsv names-itis-c4-5.tsv > aux.tsv
+cat aux.tsv | sort | uniq > names-none.tsv
+cat names-none.tsv | nomer append globalnames -p nomer.properties > names-gn-6.tsv
+```
+
+## 7) Mapping names to `source` and `target` columns of interactions records
 
 **`sourceTaxa`**:
 `cat interactions.tsv | cut -f8 | xargs -i -d'\n' grep -Fw -m 1 '{}' names-nomer-col.tsv | cut -f7-16 | paste interactions.tsv - > interactions-norm.tsv`
