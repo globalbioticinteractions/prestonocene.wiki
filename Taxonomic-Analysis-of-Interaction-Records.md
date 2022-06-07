@@ -141,51 +141,80 @@ nomer.schema.input=[{"column":3,"type":"name"}]
 ```tsv
 ```
 
-## Catalogue of Life Summary
+### Catalogue of Life Summary
 
-- Total number of names in the index: **1,495,834**
+- Total number of names in the index: **1,226,760**
 ```bash
-cat names-index.tsv | wc -l
-1495834
-```
-- Total number of names matched in CoL: **322,859**
-```bash
-cat  names-index-col.tsv | grep -v NONE | wc -l
-322859
+cat names-col-5.tsv | wc -l
+1226760
 ```
 
-`cat names-nomer-col.tsv | grep -v NONE | cut -f6,8,10 | head`:
+- Total number of names matched in CoL: **1,063,436** (86,7%)
+```bash
+grep -v NONE names-col-5.tsv| wc -l
+1063436
+```
+
+- Total number of unmatched names in CoL:**163,324** (13,3%)
+
+`grep NONE names-col-5.tsv | cut -f7 | head`:
 ```tsv
-Acourtia thurberi	HAS_ACCEPTED_NAME	Acourtia thurberi
-Fraxinus velutina	SYNONYM_OF	Fraxinus chinensis subsp. chinensis
-Fraxinus velutina	HAS_ACCEPTED_NAME	Fraxinus velutina
-Nolina microcarpa	HAS_ACCEPTED_NAME	Nolina microcarpa
-Rhus aromatica	HAS_ACCEPTED_NAME	Rhus aromatica
-Sarcomphalus obtusifolius	HAS_ACCEPTED_NAME	Sarcomphalus obtusifolius
-Schizachyrium	HAS_ACCEPTED_NAME	Schizachyrium
-Equisetum	HAS_ACCEPTED_NAME	Equisetum
-Hypochaeris glabra	HAS_ACCEPTED_NAME	Hypochaeris glabra
-Quercus stellata	HAS_ACCEPTED_NAME	Quercus stellata
+Hydrodiction utriculatum
+Eurypterus
+Inocaulis
+Boemerica cylindrica
+Bossiella chiloensis
+Buddleia davidii
+Dunderbergia granulosa
+Duneus garryana
+Erineum
+Erineum
 ```
 
-- Total number of names **not** matched in CoL: ** **
-```bash
-cat  names-index-col.tsv | grep  NONE | wc -l
-953077
+## Taxonomic name lookup in GBIF
+
+Creating a file with all taxonomic names matched by `nomer` and using `gbif` (GBIF) matcher in *names-gnmatcher-4.tsv*.
+
+`cat names-gnmatcher-4.tsv | nomer append col -p nomer.properties > names-gbif-5.tsv`
+
+`nomer.properties`:
+```properties
+...
+nomer.schema.input=[{"column":3,"type":"name"}]
+...
 ```
 
-`cat names-nomer-col.tsv | grep NONE | cut -f6,8,10 | head`:
 ```tsv
-Mandeville brachysiphon	NONE	Mandeville brachysiphon
-Bacterial disease	NONE	Bacterial disease
-Probably planted cyclocarpum	NONE	Probably planted cyclocarpum
-Bench land aur orig finely	NONE	Bench land aur orig finely
-Bench land aur orig finely	NONE	Bench land aur orig finely
-Bromeliads	NONE	Bromeliads
-Hedge	NONE	Hedge
-Melrose apple tree	NONE	Melrose apple tree
-Yshax	NONE	Yshax
-Aroma beans	NONE	Aroma beans
+```
+
+## GBIF Summary
+
+- Total number of names in the index: **1,622,245**
+```bash
+cat names-gbif-5.tsv | wc -l
+1622245
+```
+
+- Total number of names matched in GBIF: **1,561,769** (92,3%)
+```bash
+grep -v NONE names-gbif-5.tsv| wc -l
+1561769
+```
+
+- Total number of unmatched names in GBIF:**60,476** (3,7%)
+
+`grep NONE names-gbif-5.tsv | cut -f7 | head`:
+```tsv
+Hydrodiction utriculatum
+Boemerica cylindrica
+Buddleia davidii
+Dunderbergia granulosa
+Duneus garryana
+Lefachigo pinnata
+Testudo biontops
+Orvis dalli
+Platanthera convallariaefolia
+Platanthera convallariaefolia
 ```
 
 ## Counting missing names
