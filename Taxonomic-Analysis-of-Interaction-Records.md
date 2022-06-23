@@ -275,9 +275,97 @@ cat names-none.tsv | cut -f3 | sed -e:n -e$\bo -e'N;s/\n/&/5000;to' -ebn -e:o -e
 
 ### 5.1) Exact matching using `nomer` (2nd iteration)
 
-The output produced by `gnmatcher` was used as input for `nomer` in the same other as before: **GBIF --> Col --> ITIS --> NCBI --> OTT**, but instead of using the **third column** in `nomer.schema.input` configuration file the **fouth column* 
+The output produced by `gnmatcher` was used as input for `nomer` in the same other as before: **GBIF --> Col --> ITIS --> NCBI --> OTT**, but instead of using the **third column** in `nomer.schema.input` configuration file the *fourth column* was used (`gnamatcher output`):
 
-`cat names-gnmatcher-5.tsv | nomer 
+```properties
+...
+nomer.schema.input=[{"column": 3,"type":"name"}]
+...
+```
+
+#### GBIF
+
+`cat names-gnmatcher-5.tsv | nomer append gbif -p nomer.properties > names-gnmatcher-nomer-gbif.tsv`
+
+**Total number of names found**: 132,326
+``bash
+grep -v NONE names-gnmatcher-nomer-gbif.tsv | wc -l
+13226
+```
+
+**Total number of names not found**: 53,585 
+``bash
+grep NONE names-gnmatcher-nomer-gbif.tsv | wc -l
+53585
+```
+
+#### CoL
+
+`grep NONE names-gnmatcher-nomer-gbif.tsv | cut -f1-4 | nomer append col -p nomer.properties > names-gnmatcher-nomer-col.tsv`
+
+**Total number of names found**: 120
+``bash
+grep -v NONE names-gnmatcher-nomer-col.tsv | wc -l
+120
+```
+
+**Total number of names not found**: 53,462
+``bash
+grep NONE names-gnmatcher-nomer-col.tsv | wc -l
+53462
+```
+
+#### ITIS
+
+`grep NONE names-gnmatcher-nomer-col.tsv | cut -f1-4 | nomer append itis -p nomer.properties > names-gnmatcher-nomer-itis.tsv`
+
+**Total number of names found**: 158
+``bash
+grep -v NONE names-gnmatcher-nomer-itis.tsv | wc -l
+158
+```
+
+**Total number of names not found**: 53,308
+``bash
+grep NONE names-gnmatcher-nomer-itis.tsv | wc -l
+53308
+```
+
+#### NCBI
+
+`grep NONE names-gnmatcher-nomer-itis.tsv | cut -f1-4 | nomer append ncbi -p nomer.properties > names-gnmatcher-nomer-ncbi.tsv`
+
+**Total number of names found**: 441
+``bash
+grep -v NONE names-gnmatcher-nomer-ncbi.tsv | wc -l
+441
+```
+
+**Total number of names not found**: 52,867
+``bash
+grep NONE names-gnmatcher-nomer-ncbi.tsv | wc -l
+52867
+```
+
+#### OTT
+
+`grep NONE names-gnmatcher-nomer-ncbi.tsv | cut -f1-4 | nomer append ott -p nomer.properties > names-gnmatcher-nomer-ott.tsv`
+
+**Total number of names found**: 1000
+``bash
+grep -v NONE names-gnmatcher-nomer-ott.tsv | wc -l
+1000
+```
+
+**Total number of names not found**: 52,392
+``bash
+grep NONE names-gnmatcher-nomer-ott.tsv | wc -l
+52392
+```
+
+### The unmatched names
+
+
 
 GNMatcher can return more than one result per input. The result with smallest `editDistance` was selected.
 
