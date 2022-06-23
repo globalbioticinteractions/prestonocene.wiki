@@ -19,15 +19,15 @@ cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq > names
 ```
 
 ### Number of names
-```
-cat names.tsv | wc -l
+```bash
+cat names-1.tsv | wc -l
 1957706
 ```
 
 ## 2) Clean taxonomic names
 
 Remove non-ascii character from names:
-`cat names.tsv | sed 's/[^a-zA-Z[:space:]-]//g' | sed 's/^[[:space:]]//g' | sed 's/[[:space:]]$//g'| paste names.tsv - > names-clean-2.tsv`
+`cat names-1.tsv | sed 's/[^a-zA-Z[:space:]-]//g' | sed 's/^[[:space:]]//g' | sed 's/[[:space:]]$//g'| paste names-1.tsv - > names-clean-2.tsv`
 
 ```tsv
  pseudosericea × Potentilla jepsonii	pseudosericea  Potentilla jepsonii
@@ -81,38 +81,203 @@ Run: `./gnfinder.sh names-clean-2.tsv > names-gnfinder-3.tsv`
 "(occasional) Hydrodiction utriculatum"	occasional Hydrodiction utriculatum	Hydrodiction utriculatum
 ```
 
-**Number of names found by `GNFinder`**: 1,074,025 (~55%)
+**Number of unrecognized names:** 952,357 **
+**Number of names found by `GNFinder`**: 1,005,349 (51%)
 ```
 cat names-gnfinder-3.tsv | wc -l
-1074025
+1005349
 ```
 
-### Names not found by `GNFinder`
+## 4) Exact matching using `nomer`
+
+`Nomer` was used to find names in different taxonomic catalogs:
+ - GBIF
+ - Catalogue of Life (CoL)
+ - ITIS
+ - NBCI
+ - OTT
+
+The following configuration was used during `nomer` execution:
+
+```properties
+nomer.append.schema.output=[{"column":0,"type":"externalId"},{"column": 1,"type":"name"},{"column": 2,"type":"rank"},{"column": 3,"type":"commonNames"},{"column": 4,"type":"path"},{"column": 5,"type":"pathIds"},{"column": 6,"type":"pathNames"},{"column": 7,"type":"externalUrl"},{"column": 8,"type":"thumbnailUrl"}]
+nomer.cache.dir=./.nomer
+nomer.col.name_usage.reverse_sorted=false
+nomer.col.name_usage.url=zip:https://download.catalogueoflife.org/col/latest_coldp.zip!/NameUsage.tsv
+nomer.doi.cache.url=
+nomer.doi.min.match.score=100
+nomer.eol.taxon=gz:https://zenodo.org/record/3834881/files/taxon.tab.gz!/taxon.tab
+nomer.gbif.ids=gz:https://zenodo.org/record/5222044/files/gbif-backbone-by-id.tsv.gz!/gbif-backbone-by-id.tsv
+nomer.gbif.names=gz:https://zenodo.org/record/5222044/files/gbif-backbone-by-name.tsv.gz!/gbif-backbone-by-name.tsv
+nomer.indexfungorum.export=https://uofi.box.com/shared/static/54l3b7h4q4pwqq4fgqvx42h3d328fl1c.csv
+nomer.itis.synonym_links=gz:https://zenodo.org/record/3833105/files/synonym_links.gz!/synonym_links
+nomer.itis.taxon_unit_types=gz:https://zenodo.org/record/3833105/files/taxon_unit_types.gz!/taxon_unit_types
+nomer.itis.taxonomic_units=gz:https://zenodo.org/record/3833105/files/taxonomic_units.gz!/taxonomic_units
+nomer.ncbi.merged=tar:gz:https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz!/taxdump.tar!/merged.dmp
+nomer.ncbi.names=tar:gz:https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz!/taxdump.tar!/names.dmp
+nomer.ncbi.nodes=tar:gz:https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz!/taxdump.tar!/nodes.dmp
+nomer.nodc.url=tar:gz:https://www.nodc.noaa.gov/cgi-bin/OAS/prd/download/50418.1.1.tar.gz!/50418.1.1.tar!/0050418/1.1/data/0-data/NODC_TaxonomicCode_V8_CD-ROM/TAXBRIEF.DAT
+nomer.ott.taxonomy=https://files.opentreeoflife.org/ott/ott3.3/ott3.3/taxonomy.tsv
+nomer.plazi.treatments.archive=https://github.com/plazi/treatments-rdf/archive/master.zip
+nomer.pmid2doi.cache.url=https://ftp.ncbi.nlm.nih.gov/pub/pmc/PMC-ids.csv.gz
+nomer.preston.dir=
+nomer.preston.remotes=https://zenodo.org/record/6473194/files
+nomer.preston.version=hash://sha256/d58ab1acf350f056a75bde7f4175d14c5e4dfaf0bf20e2eedbb2fb585bdf0822
+nomer.schema.input=[{"column": 2,"type":"name"}]
+nomer.schema.output=[{"column":2,"type":"externalId"},{"column": 3,"type":"name"}]
+nomer.taxon.name.correction.url=https://github.com/globalbioticinteractions/globi-taxon-names/raw/main/taxon-name-mapping.csv
+nomer.taxon.name.stopword.url=https://github.com/globalbioticinteractions/globi-taxon-names/raw/main/non-taxon-words.txt
+nomer.taxon.rank.cache.url=
+nomer.taxon.rank.map.url=
+nomer.term.cache.url=https://zenodo.org/record/6394935/files/taxonCache.tsv.gz
+nomer.term.map.maxLinksPerTerm=125
+nomer.term.map.url=https://zenodo.org/record/6394935/files/taxonMap.tsv.gz
+``` 
+
+### 4.1) GBIF Matcher
+
+`cat names-gnfinder-3.tsv | nomer append gbif -p nomer.properties > names-nomer-gbif.tsv`
+
+**Total number of names found by `nomer`**: 1,215,681
+```
+grep -v NONE names-nomer-gbif.tsv | wc -l
+1215681
+```
+
+**Total number of names not found by `nomer`**: 186,206
+```
+grep NONE names-nomer-gbif.tsv | wc -l
+186206
+```
+
+## 4.2) Catalogue of Life (Col) Matcher
+
+`cat names-gnfinder-3.tsv | nomer append col -p nomer.properties > names-nomer-col.tsv`
+
+**Total number of names found by `nomer`**: 868,509
+```
+grep -v NONE names-nomer-col.tsv | wc -l
+868509
+```
+
+**Total number of names not found by `nomer`**: 240,830
+```
+grep NONE names-nomer-col.tsv | wc -l
+240830
+```
+
+## 4.3) ITIS
+
+`cat names-gnfinder-3.tsv | nomer append col -p nomer.properties > names-nomer-itis.tsv`
+
+**Total number of names found by `nomer`**: 528,113
+```
+grep -v NONE names-nomer-itis.tsv | wc -l
+528113
+```
+
+**Total number of names not found by `nomer`**: 495,878
+```
+grep NONE names-nomer-itis.tsv | wc -l
+495879
+```
+
+## 4.4) NCBI
+
+`cat names-gnfinder-3.tsv | nomer append col -p nomer.properties > names-nomer-ncbi.tsv`
+
+**Total number of names found by `nomer`**: 651,673
+```
+grep -v NONE names-nomer-ncbi.tsv | wc -l
+651,673
+```
+
+**Total number of names not found by `nomer`**: 363,882
+```
+grep NONE names-nomer-ncbi.tsv | wc -l
+363882
+```
+
+## 4.4) OTT
+
+`cat names-gnfinder-3.tsv | nomer append col -p nomer.properties > names-nomer-ott.tsv`
+
+**Total number of names found by `nomer`**: 3,102,591
+```
+grep -v NONE names-nomer-ott.tsv | wc -l
+3102591
+```
+
+**Total number of names not found by `nomer`**: 296,653
+```
+grep NONE names-nomer-ott.tsv | wc -l
+296653
+```
+
+### 4.4) Merging results
+
+In order to produce a more complete list of recognized/valid names, the results of the taxonomic catalogues are merge into a *names index*.
+The *index* was produced by running `nomer` sequentially over the non-matching names (*NONE*) according the following order: **GBIF --> CoL --> ITIS --> NBCI --> OTT**
+
+```
+grep -v NONE names-nomer-gbif.tsv > names-index.tsv
+grep NONE names-nomer-gbif.tsv | cut -f1-3 > names-none.tsv
+
+cat names-nome.tsv | nomer append col -p nomer.properties > names-aux.tsv
+grep -v NONE names-aux.tsv >> names-index.tsv
+grep NONE names-aux.tsv | cut -f1-3 > names-none.tsv
+
+cat names-nome.tsv | nomer append itis -p nomer.properties > names-aux.tsv
+grep -v NONE names-aux.tsv >> names-index.tsv
+grep NONE names-aux.tsv | cut -f1-3 > names-none.tsv
+
+cat names-nome.tsv | nomer append ncbi -p nomer.properties > names-aux.tsv
+grep -v NONE names-aux.tsv >> names-index.tsv
+grep NONE names-aux.tsv | cut -f1-3 > names-none.tsv
+
+cat names-nome.tsv | nomer append ott -p nomer.properties > names-aux.tsv
+grep -v NONE names-aux.tsv >> names-index.tsv
+grep NONE names-aux.tsv | cut -f1-3 > names-none.tsv
+```
+
+**Total number of matched names after merging**: 1,275,436 
+**Total number of non-matched names after merging**: 136,702
+
+Examples of non-matched names:
+`head names-none.tsv`
 
 ```tsv
-K | Herbarium | K000706704 | http://specimens.kew.org/herbarium/K000706704	K  Herbarium  K  httpspecimenskeworgherbariumNONE
-the side of the levada	the side of the levada	NONE
-rock cliff at summit	rock cliff at summit	NONE
-Q. arizonicus	Q arizonicus	NONE
-http://arctos.database.museum/guid/UAM:Mamm:78557	httparctosdatabasemuseumguidUAMMamm	NONE
-decaying organic manure	decaying organic manure	NONE
-K | Herbarium | K000621156 | http://specimens.kew.org/herbarium/K000621156	K  Herbarium  K  httpspecimenskeworgherbariumNONE
-open sand just E of the community	open sand just E of the community	NONE
-rotten stumps in temperate rainforest.	rotten stumps in temperate rainforest	NONE
-NW side of red sandhill.	NW side of red sandhill	NONE
+" Mandeville brachysiphon	Mandeville brachysiphon	Mandeville brachysiphon	NONE		Mandeville brachysiphon							
+"(occasional) Hydrodiction utriculatum"	occasional Hydrodiction utriculatum	Hydrodiction utriculatum	NONE		Hydrodiction utriculatum					
+"Boemerica cylindrica"	Boemerica cylindrica	Boemerica cylindrica	NONE		Boemerica cylindrica							
+"Crescentea alata."	Crescentea alata.	Crescentea alata	NONE		Crescentea alata							
+"Dunderbergia" granulosa	Dunderbergia granulosa	Dunderbergia granulosa	NONE		Dunderbergia granulosa							
+"Duneus garryana"	Duneus garryana	Duneus garryana	NONE		Duneus garryana							
+"Hooker's Primrose Onothera hookeri	Hookers Primrose Onothera hookeri	Onothera hookeri	NONE		Onothera hookeri							
+"Lefachigo pinnata"	Lefachigo pinnata	Lefachigo pinnata	NONE		Lefachigo pinnata							
+& Chrysopsis zionis	Chrysopsis zionis	Chrysopsis zionis	NONE		Chrysopsis zionis							
+& Pimelia spectabilis	Pimelia spectabilis	Pimelia spectabilis	NONE		Pimelia spectabilis
 ```
 
-**Number of unrecognized names:** 1,052,306
+Most of non-matched names are misspelling. Ex: `Mandeville brachysiphon` ---> `Mandevilla brachysiphon`
+
+**Note:** `nomer append` may return more than one result per input names, and so, the total number of matched names varies between matchers. But the number of non-matched names is a good comparison between the completeness of each catalog.
+
+## 5) Fuzzy Match names
+
+[GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. The names **not found** in the previous step were used as input in `gnmatcher` to fix possible misspelling names.
+
+~A local installation of `gnmatcher` was used (docker container) using a [dump of GN database] (http://opendata.globalnames.org/dumps/gnames-latest.tar.gz).~
+
 ```bash
-cat names-gnfinder-3-none.tsv | wc -l
-1052306
-```
+cat names-none.tsv | cut -f3 | sed -e:n -e$\bo -e'N;s/\n/&/5000;to' -ebn -e:o -e'y/\n/,/' | sed 's/,/","/g' | xargs -i -d'\n' -n 1  curl --stderr - -S -f -s -X POST https://matcher.globalnames.org/api/v0/matches -H "accept: application/json" -H  "Content-Type: application/json" -d "{\"names\": [\"{}\"]}" | jq -r 'try (.matches[] | if .matchType != "NoMatch" then .matchItems | min_by(.editDistance) | .matchString else .input end) catch "ERROR" ' | paste names-none.tsv - > names-gnmatcher-5.tsv
+``` 
 
-## 4) Using GNMatcher for fuzzy match taxa
+### 5.1) Exact matching using `nomer` (2nd iteration)
 
-[GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. All the names found in previous step were used in GNMatcher to find misspelling taxa names.
+The output produced by `gnmatcher` was used as input for `nomer` in the same other as before: **GBIF --> Col --> ITIS --> NCBI --> OTT**, but instead of using the **third column** in `nomer.schema.input` configuration file the **fouth column* 
 
-A local installation of GNMatcher was used (docker container) using a [dump of GN database] (http://opendata.globalnames.org/dumps/gnames-latest.tar.gz).
+`cat names-gnmatcher-5.tsv | nomer 
 
 GNMatcher can return more than one result per input. The result with smallest `editDistance` was selected.
 
