@@ -605,33 +605,3 @@ Move temporary file:
 
 **Total number of matches**:
 **Total number of missing names:**
-
-
-
-### Mapping results
-
-**Number of interaction records with non-matched `source` OR `target` names: 7,583,067 (49.7%)**
-```
-grep NONE interactions-norm.tsv | wc -l
-```
-
-`grep NONE interactions-norm.tsv | head | cut -f28,65,66,68`:
-
-```tsv
-Fouquieria macdougalli	Fouquieria	NONE	Fouquieria macdougalli
-Pachycereus pecten-aboriginum	Pachycereus pectenaboriginum	NONE	Pachycereus pecten aboriginum
-Fouquieria macdougalli	Fouquieria	NONE	Fouquieria macdougalli
-Fouquieria macdougallii	Fouquieria	NONE	Fouquieria macdougallii
-Pachycereus pecten-aboriginum	Pachycereus pectenaboriginum	NONE	Pachycereus pecten aboriginum
-limestone cliff bases. Chihuahuan desertscrub on limestone.		NONE	Limestone cliff bases desertscrub limestone
-Jatropha cardiopylla	Jatropha cardiophylla	NONE	Jatropha cardiopylla
-Fouquieria macdougalli	Fouquieria	NONE	Fouquieria macdougalli
-F. splendens	Splendens	NONE	Splendens
-Pachycereus pecten-aboriginum.	Pachycereus pectenaboriginum	NONE	Pachycereus pecten aboriginum
-```
-
-**Number of interaction records with matched both `source` AND `target` names: 7,665,431 (50.3%)**
-```
-grep -v NONE interactions-norm.tsv | wc -l
-7665431
-````
