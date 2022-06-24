@@ -1,4 +1,21 @@
-# Interactions by Taxa
+
+# 1) Create a short list of interactions
+
+`cat interactions.tsv.bz2 | bunzip2 | cut -f-f9,20,21,28,41,42,43,45 | bzip2 -c > interactions-short.tsv.bz2`
+
+# 2) Matching taxonomic names using `nomer`
+
+`nomer.properties`:
+```properties
+...
+...
+``` 
+
+## 2.1) GBIF
+
+#### `sourceTaxon`
+#### `targetTaxon`
+
 
 ## 1) List all names found in `interactions.tsv`:
 
@@ -541,22 +558,18 @@ Merging the two names index together:
 
 The command `nomer append` may return multiple matches per input with the it matches more than one name in a taxonomy. So, we removed the duplicate using the original names as key:
 
-Remove quotes (`"`) and commas (`,`) of only the first column (original names), sort by first column and get only unique keys:
+- Remove quotes (`"`), commas (`,`) and blank spaces (`[[:space:]+]`) of only the first column (original names):  `awk -F"\t" 'BEGIN{OFS="\t"}{gsub(/[",]|^\.|\.$/,"",$1);print}'`
+- Lower casing first column: (`sed -r 's/([^ \t]+\s)/\L\1/'`)
+- Sort by first column and get only unique keys: sort -t$'\t' -u -k1,1 --parallel=`nproc`
+
 ```
-cat names-index-all.tsv | awk -F"\t" 'BEGIN{OFS="\t"}{gsub(/[",]/,"",$1);print}' | sort -u -k1,1 --parallel=`nproc` > names-index-uniq.tsv
+cat names-index-all.tsv | awk -F"\t" 'BEGIN{OFS="\t"}{gsub(/[",]|^\.|\.$/,"",$1);print}' | sed 's/^[ \t]*//' | sed -r 's/([^\t]+\s)/\L\1/' | sort -t$'\t' -u -k1,1 --parallel=`nproc` > names-index-uniq.tsv
 ```
 
-**Total number of unique names in the index**: 83,660 (~25%)
-**Total number of unique original names**: 336,294
+**Total number of unique names in the index**: 842,503 (~45%)
+**Total number of unique original names**: 1,863,696
 
 ## 6) Mapping matched names to `sourceTaxon` and `targetTaxon` columns of interactions records
-
-Change `nomer` configuration:
-```properties
-...
-nomer.taxon.name.correction.url=file:///home/jose_asalim_gmail_com/names-translate.csv
-...
-```
 
 ### 6.1) Creating the mapping file
 
@@ -568,39 +581,48 @@ The `translate-names` matcher uses a [CSV mapping file](https://github.com/globa
 Since we want to include the all the columns in the `names-index-uniq.tsv` file (valid names, paths, ranks, taxon ids, etc.) the **New name** column was created by concatenate all the columns using a dummy separator (`#`). It will simplify the execution of `nomer` and splitting the concatenated values into actual columns (`\t`).
 
 Replace first tab (`\t`) by comma:
-`cat names-index-uniq.tsv | sed 's/\t/,/' > names-translate.csv`
+`cat names-index-uniq.tsv | cut -f1,5-12 | sed 's/\t/,/' | sed 's/\t/#/g' > names-translate.csv`
 
+Change `nomer` configuration:
+```properties
+...
+nomer.taxon.name.correction.url=file:///home/jose_asalim_gmail_com/names-translate.csv
+...
+```
 
 ### 6.2) Prepare interactions records
 
-Remove quotes and commas from `sourceTaxon` and `targetTaxon`:
-`cat interactions.tsv | awk -F"\t" 'BEGIN{OFS="\t"}{gsub(/[",]/,"",$9);gsub(/[",]/,"",$28);print}' > interactions-clean.tsv`
+- Grab only necessary columns from interactions files
+`cat interactions.tsv.bz2 | bunzip2 | cut -f9,20,21,28,41,42,43,45 | bzip2 -c > interactions-short.tsv.bz2`
+
+- Remove quotes and commas from `sourceTaxon` and `targetTaxon`:
+`cat interactions-short.tsv.bz2 | bunzip2 | awk -F"\t" 'BEGIN{OFS="\t"}{tolower(gsub(/[",]/,"",$9));tolower(gsub(/[",]/,"",$28));print}' | sed 's/^[[:space:]+]//' | bzip2 -c > interactions-clean.tsv`
 
 ### 6.3) Running `translate-names` matcher
 
 Change `nomer` configuration for `sourceTaxon`:
 ```properties
 ...
-nomer.schema.input=[{"column": 8,"type":"name"}].
+nomer.schema.input=[{"column": 0,"type":"name"}].
 ...
 ```
 
 Run `nomer`:
-`cat interactions-clean.tsv | nomer append translate-names -p nomer.properties > interactions-translated.tsv`
+`cat interactions-clean.tsv.bz2 | bunzip2 | nomer append translate-names -p nomer.properties | bzip2 -c > interactions-aux.tsv.bz2`
 
 
 Change `nomer` configuration for `targetTaxon`:
 ```properties
 ...
-nomer.schema.input=[{"column": 28,"type":"name"}].
+nomer.schema.input=[{"column": 3,"type":"name"}].
 ...
 ```
 
 Run `nomer`:
-`cat interactions-translated.tsv | nomer append translate-names -p nomer.properties > aux.tsv`
+`cat interactions-aux.tsv.bz2 | bunzip2 | nomer append translate-names -p nomer.properties | bzip2 -c > interactions-translate.tsv.bz2`
 
-Move temporary file:
-`mv aux.tsv interactions-translated.tsv`
+Remove temporary file:
+`rm interactions-aux.tsv.bz2`
 
 
 **Total number of matches**:
