@@ -88,6 +88,13 @@ cat names-gnfinder-3.tsv | wc -l
 1005349
 ```
 
+**Time**:
+```
+real	156m32.738s
+user	1961m39.937s
+sys	361m34.689s
+```
+
 ## 4) Exact matching using `nomer`
 
 `Nomer` was used to find names in different taxonomic catalogs:
@@ -150,6 +157,13 @@ grep NONE names-nomer-gbif.tsv | wc -l
 186206
 ```
 
+**Time**:
+```
+real	1m28.721s
+user	1m57.209s
+sys	0m4.706s
+```
+
 ## 4.2) Catalogue of Life (Col) Matcher
 
 `cat names-gnfinder-3.tsv | nomer append col -p nomer.properties > names-nomer-col.tsv`
@@ -164,6 +178,13 @@ grep -v NONE names-nomer-col.tsv | wc -l
 ```
 grep NONE names-nomer-col.tsv | wc -l
 240830
+```
+
+**Time**:
+```
+real	1m55.582s
+user	2m57.798s
+sys	0m12.779s
 ```
 
 ## 4.3) ITIS
@@ -182,6 +203,13 @@ grep NONE names-nomer-itis.tsv | wc -l
 495879
 ```
 
+**Time**:
+```
+real	1m1.521s
+user	1m28.704s
+sys	0m4.286s
+```
+
 ## 4.4) NCBI
 
 `cat names-gnfinder-3.tsv | nomer append col -p nomer.properties > names-nomer-ncbi.tsv`
@@ -196,6 +224,13 @@ grep -v NONE names-nomer-ncbi.tsv | wc -l
 ```
 grep NONE names-nomer-ncbi.tsv | wc -l
 363882
+```
+
+**Time**:
+```
+real	1m28.587s
+user	2m2.716s
+sys	0m16.599s
 ```
 
 ## 4.4) OTT
@@ -214,6 +249,13 @@ grep NONE names-nomer-ott.tsv | wc -l
 296653
 ```
 
+**Time**:
+```
+real	6m24.870s
+user	8m9.975s
+sys	0m15.077s
+```
+
 ### 4.4) Merging results
 
 In order to produce a more complete list of recognized/valid names, the results of the taxonomic catalogues are merge into a *names index*.
@@ -221,21 +263,17 @@ The *index* was produced by running `nomer` sequentially over the non-matching n
 
 ```
 grep -v NONE names-nomer-gbif.tsv > names-index.tsv
-grep NONE names-nomer-gbif.tsv | cut -f1-3 > names-none.tsv
+grep NONE names-nomer-gbif.tsv | cut -f1-3 | nomer append col -p nomer.properties > names-aux.tsv
 
-cat names-nome.tsv | nomer append col -p nomer.properties > names-aux.tsv
 grep -v NONE names-aux.tsv >> names-index.tsv
-grep NONE names-aux.tsv | cut -f1-3 > names-none.tsv
+grep NONE names-aux.tsv | cut -f1-3 | nomer append itis -p nomer.properties > names-aux.tsv
 
-cat names-nome.tsv | nomer append itis -p nomer.properties > names-aux.tsv
 grep -v NONE names-aux.tsv >> names-index.tsv
-grep NONE names-aux.tsv | cut -f1-3 > names-none.tsv
+grep NONE names-aux.tsv | cut -f1-3 | nomer append ncbi -p nomer.properties > names-aux.tsv
 
-cat names-nome.tsv | nomer append ncbi -p nomer.properties > names-aux.tsv
 grep -v NONE names-aux.tsv >> names-index.tsv
-grep NONE names-aux.tsv | cut -f1-3 > names-none.tsv
+grep NONE names-aux.tsv | cut -f1-3 | nomer append ott -p nomer.properties > names-aux.tsv
 
-cat names-nome.tsv | nomer append ott -p nomer.properties > names-aux.tsv
 grep -v NONE names-aux.tsv >> names-index.tsv
 grep NONE names-aux.tsv | cut -f1-3 > names-none.tsv
 ```
@@ -259,7 +297,7 @@ Examples of non-matched names:
 & Pimelia spectabilis	Pimelia spectabilis	Pimelia spectabilis	NONE		Pimelia spectabilis
 ```
 
-Most of non-matched names are misspelling. Ex: `Mandeville brachysiphon` ---> `Mandevilla brachysiphon`
+Most of non-matched names are misspelling (e.g: *Mandeville brachysiphon* ---> *Mandevilla brachysiphon*) or the genus is abbreviated (e.g: *U. americana*). 
 
 **Note:** `nomer append` may return more than one result per input names, and so, the total number of matched names varies between matchers. But the number of non-matched names is a good comparison between the completeness of each catalog.
 
@@ -272,6 +310,13 @@ Most of non-matched names are misspelling. Ex: `Mandeville brachysiphon` ---> `M
 ```bash
 cat names-none.tsv | cut -f3 | sed -e:n -e$\bo -e'N;s/\n/&/5000;to' -ebn -e:o -e'y/\n/,/' | sed 's/,/","/g' | xargs -i -d'\n' -n 1  curl --stderr - -S -f -s -X POST https://matcher.globalnames.org/api/v0/matches -H "accept: application/json" -H  "Content-Type: application/json" -d "{\"names\": [\"{}\"]}" | jq -r 'try (.matches[] | if .matchType != "NoMatch" then .matchItems | min_by(.editDistance) | .matchString else .input end) catch "ERROR" ' | paste names-none.tsv - > names-gnmatcher-5.tsv
 ``` 
+
+**Time:**
+```
+real	6m47.459s
+user	7m4.052s
+sys	0m3.471s
+```
 
 ### 5.1) Exact matching using `nomer` (2nd iteration)
 
@@ -299,6 +344,12 @@ grep NONE names-gnmatcher-nomer-gbif.tsv | wc -l
 53585
 ```
 
+**Time**:
+```
+real	0m16.109s
+user	0m28.172s
+sys	0m2.693s
+```
 #### CoL
 
 `grep NONE names-gnmatcher-nomer-gbif.tsv | cut -f1-4 | nomer append col -p nomer.properties > names-gnmatcher-nomer-col.tsv`
@@ -315,6 +366,12 @@ grep NONE names-gnmatcher-nomer-col.tsv | wc -l
 53462
 ```
 
+**Time**:
+```
+real	0m4.567s
+user	0m13.872s
+sys	0m1.121s
+```
 #### ITIS
 
 `grep NONE names-gnmatcher-nomer-col.tsv | cut -f1-4 | nomer append itis -p nomer.properties > names-gnmatcher-nomer-itis.tsv`
@@ -329,6 +386,13 @@ grep -v NONE names-gnmatcher-nomer-itis.tsv | wc -l
 ``bash
 grep NONE names-gnmatcher-nomer-itis.tsv | wc -l
 53308
+```
+
+**Time**:
+```
+real	0m4.308s
+user	0m13.442s
+sys	0m1.127s
 ```
 
 #### NCBI
@@ -347,6 +411,12 @@ grep NONE names-gnmatcher-nomer-ncbi.tsv | wc -l
 52867
 ```
 
+**Time**:
+```
+real	0m4.400s
+user	0m13.217s
+sys	0m1.146s
+```
 #### OTT
 
 `grep NONE names-gnmatcher-nomer-ncbi.tsv | cut -f1-4 | nomer append ott -p nomer.properties > names-gnmatcher-nomer-ott.tsv`
@@ -363,8 +433,90 @@ grep NONE names-gnmatcher-nomer-ott.tsv | wc -l
 52392
 ```
 
+**Time**:
+```
+real	0m4.987s
+user	0m15.276s
+sys	0m1.285s
+```
+
 ### The unmatched names
 
+Get the list of unmatched names:
+`grep NONE names-gnmatcher-nomer-ott.tsv | cut -f1-4 > names-gnmatcher-none.tsv`
+
+**Total number of names with abbreviated genus**: 18,907
+```bash
+cat names-gnmatcher-none.tsv | cut -f4 | egrep "[A-Z]\. [a-zA-Z]+" | wc -l
+18907
+```
+
+**Total number of unmatched names excluding names with abbreviated genus**: 33,485
+```bash
+cat names-gnmatcher-none.tsv | cut -f4 | egrep -v "[A-Z]\. [a-zA-Z]+" | wc -l
+33485
+```
+
+**Total number of unmatched names only with genus information**: 4,540
+```bash
+cat names-gnmatcher-none.tsv | cut -f4 | egrep "^[a-zA-Z]+$" | wc -l
+4540
+```
+
+### Additional catalogs 
+
+####  Index Fungorum
+
+`cat names-gnmatcher-none.tsv | nomer append indexfungorum -p nomer.properties > names-gnmatcher-nomer-indexfungorum.tsv`
+
+**Total number of matched names**: 1,036
+```bash
+grep -v NONE names-gnmatcher-nomer-indexfungorum.tsv | wc -l
+1036
+```
+
+**Total number of unmatched names**: 51,367
+```bash
+grep NONE names-gnmatcher-nomer-indexfungorum.tsv | wc -l
+51367
+```
+#### Discover Life
+
+`grep NONE names-gnmatcher-nomer-indexfungorum.tsv | cut -f1-4 | | nomer append discoverlife -p nomer.properties > names-gnmatcher-nomer-dl.tsv`
+
+**Total number of matched names**: 226
+```bash
+grep -v NONE names-gnmatcher-nomer-dl.tsv | wc -l
+226
+```
+
+**Total number of unmatched names**: 51,142
+```bash
+grep NONE names-gnmatcher-nomer-dl.tsv | wc -l
+51142
+```
+
+#### Global Names (online)
+
+`grep NONE names-gnmatcher-nomer-dl.tsv | cut -f1-4 | nomer append globalnames -p nomer.properties > names-gnmatcher-nomer-gn.tsv`
+
+**Total number of matched names**: 226
+```bash
+grep -v NONE names-gnmatcher-nomer-gn.tsv | wc -l
+226
+```
+
+**Total number of unmatched names**: 51,142
+```bash
+grep NONE names-gnmatcher-nomer-gn.tsv | wc -l
+51142
+```
+
+**Number of matches per catalog**:
+```bash
+cat names-gnmatcher-nomer-gn.tsv | cut -f6 | egrep -o "[a-zA-Z]+" | sort | uniq -c | sort -nr
+
+```
 
 
 GNMatcher can return more than one result per input. The result with smallest `editDistance` was selected.
