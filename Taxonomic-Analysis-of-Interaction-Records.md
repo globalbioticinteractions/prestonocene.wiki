@@ -583,18 +583,25 @@ Change `nomer` configuration for `sourceTaxon`:
 ...
 nomer.schema.input=[{"column": 8,"type":"name"}].
 ...
+```
 
+Run `nomer`:
 `cat interactions-clean.tsv | nomer append translate-names -p nomer.properties > interactions-translated.tsv`
+
 
 Change `nomer` configuration for `targetTaxon`:
 ```properties
 ...
 nomer.schema.input=[{"column": 28,"type":"name"}].
 ...
+```
 
+Run `nomer`:
 `cat interactions-translated.tsv | nomer append translate-names -p nomer.properties > aux.tsv`
 
+Move temporary file:
 `mv aux.tsv interactions-translated.tsv`
+
 
 **Total number of matches**:
 **Total number of missing names:**
