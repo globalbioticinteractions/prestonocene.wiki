@@ -1,23 +1,4 @@
-
-# 1) Create a short list of interactions
-
-`cat interactions.tsv.bz2 | bunzip2 | cut -f-f9,20,21,28,41,42,43,45 | bzip2 -c > interactions-short.tsv.bz2`
-
-# 2) Matching taxonomic names using `nomer`
-
-`nomer.properties`:
-```properties
-...
-...
-``` 
-
-## 2.1) GBIF
-
-#### `sourceTaxon`
-#### `targetTaxon`
-
-
-## 1) List all names found in `interactions.tsv`:
+# 1) List all names found in `interactions.tsv`:
 
 ```bash
 cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq > names-1.tsv
@@ -35,13 +16,13 @@ cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq > names
 " a bacterial disease.
 ```
 
-### Number of names
+## Number of names
 ```bash
 cat names-1.tsv | wc -l
 1957706
 ```
 
-## 2) Clean taxonomic names
+# 2) Clean taxonomic names
 
 Remove non-ascii character from names:
 `cat names-1.tsv | sed 's/[^a-zA-Z[:space:]-]//g' | sed 's/^[[:space:]]//g' | sed 's/[[:space:]]$//g'| paste names-1.tsv - > names-clean-2.tsv`
@@ -58,7 +39,7 @@ Remove non-ascii character from names:
 " Schizachyrium sp.	Schizachyrium sp
 ```
 
-## 3) Find taxonomic names
+# 3) Find taxonomic names
 
 [GNFinder](https://github.com/gnames/gnfinder) was used to find taxonomic names in the cleaned names (second column in `names-clean-2.tsv`)
 A docker container was created to provide access to GNFinder API at `localhost:8000/api/v0/find`
@@ -112,7 +93,7 @@ user	1961m39.937s
 sys	361m34.689s
 ```
 
-## 4) Exact matching using `nomer`
+# 4) Exact matching using `nomer`
 
 `Nomer` was used to find names in different taxonomic catalogs:
  - GBIF
@@ -158,7 +139,7 @@ nomer.term.map.maxLinksPerTerm=125
 nomer.term.map.url=https://zenodo.org/record/6394935/files/taxonMap.tsv.gz
 ``` 
 
-### 4.1) GBIF Matcher
+## 4.1) GBIF Matcher
 
 `cat names-gnfinder-3.tsv | nomer append gbif -p nomer.properties > names-nomer-gbif.tsv`
 
@@ -273,7 +254,7 @@ user	8m9.975s
 sys	0m15.077s
 ```
 
-### 4.4) Merging results
+## 4.4) Merging results
 
 In order to produce a more complete list of recognized/valid names, the results of the taxonomic catalogues are merge into a *names index*.
 The *index* was produced by running `nomer` sequentially over the non-matching names (*NONE*) according the following order: **GBIF --> CoL --> ITIS --> NBCI --> OTT**
@@ -318,7 +299,7 @@ Most of non-matched names are misspelling (e.g: *Mandeville brachysiphon* ---> *
 
 **Note:** `nomer append` may return more than one result per input names, and so, the total number of matched names varies between matchers. But the number of non-matched names is a good comparison between the completeness of each catalog.
 
-## 5) Fuzzy Match names
+# 5) Fuzzy Match names
 
 [GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. The names **not found** in the previous step were used as input in `gnmatcher` to fix possible misspelling names.
 
@@ -335,7 +316,7 @@ user	7m4.052s
 sys	0m3.471s
 ```
 
-### 5.1) Exact matching using `nomer` (2nd iteration)
+## 5.1) Exact matching using `nomer` (2nd iteration)
 
 The output produced by `gnmatcher` was used as input for `nomer` in the same other as before: **GBIF --> Col --> ITIS --> NCBI --> OTT**, but instead of using the **third column** in `nomer.schema.input` configuration file the *fourth column* was used (`gnamatcher output`):
 
@@ -389,7 +370,7 @@ real	0m4.567s
 user	0m13.872s
 sys	0m1.121s
 ```
-#### ITIS
+### ITIS
 
 `grep NONE names-gnmatcher-nomer-col.tsv | cut -f1-4 | nomer append itis -p nomer.properties > names-gnmatcher-nomer-itis.tsv`
 
@@ -412,7 +393,7 @@ user	0m13.442s
 sys	0m1.127s
 ```
 
-#### NCBI
+### NCBI
 
 `grep NONE names-gnmatcher-nomer-itis.tsv | cut -f1-4 | nomer append ncbi -p nomer.properties > names-gnmatcher-nomer-ncbi.tsv`
 
@@ -434,7 +415,7 @@ real	0m4.400s
 user	0m13.217s
 sys	0m1.146s
 ```
-#### OTT
+### OTT
 
 `grep NONE names-gnmatcher-nomer-ncbi.tsv | cut -f1-4 | nomer append ott -p nomer.properties > names-gnmatcher-nomer-ott.tsv`
 
@@ -513,29 +494,41 @@ grep NONE names-gnmatcher-nomer-dl.tsv | wc -l
 51142
 ```
 
-#### Global Names (online)
+### Global Names (online)
 
 `grep NONE names-gnmatcher-nomer-dl.tsv | cut -f1-4 | nomer append globalnames -p nomer.properties > names-gnmatcher-nomer-gn.tsv`
 
-**Total number of matched names**: 
+**Total number of matched names**: 1,009,088
 ```bash
 grep -v NONE names-gnmatcher-nomer-gn.tsv | wc -l
-
+1009088
 ```
 
-**Total number of unmatched names**: 
+**Total number of unmatched names**: 33,005
 ```bash
 grep NONE names-gnmatcher-nomer-gn.tsv | wc -l
-
+33005
 ```
 
 **Number of matches per catalog**:
 ```bash
 cat names-gnmatcher-nomer-gn.tsv | cut -f6 | egrep -o "[a-zA-Z]+" | sort | uniq -c | sort -nr
-
+  29435 GBIF
+  19808 IRMNG
+  14767 OTT
+  11349 ITIS
+  11094 NCBI
+   6349 WORMS
+   5863 TAXON
+   5863 INAT
+   1879 IF
+    340 SpecCode
+    340 FBC
+    214 SLB
+    126 FB
 ```
 
-### 5.2) Merging results
+## 5.2) Merging results
 
 #### Merging index 
 
@@ -563,15 +556,15 @@ The command `nomer append` may return multiple matches per input with the it mat
 - Sort by first column and get only unique keys: sort -t$'\t' -u -k1,1 --parallel=`nproc`
 
 ```
-cat names-index-all.tsv | awk -F"\t" 'BEGIN{OFS="\t"}{gsub(/[",]|^\.|\.$/,"",$1);print}' | sed 's/^[ \t]*//' | sed -r 's/([^\t]+\s)/\L\1/' | sort -t$'\t' -u -k1,1 --parallel=`nproc` > names-index-uniq.tsv
+cat names-index-all.tsv | awk -F"\t" 'BEGIN{OFS="\t"}{gsub(/[",]|^\.|\.$/,"",$1);print}' | sed 's/^[ \t]*//' | sed 's/[ \t]+\t/\t/' | sed -r 's/([^\t]+\s)/\L\1/' | sort -t$'\t' -u -k1,1 --parallel=`nproc` > names-index-uniq.tsv
 ```
 
-**Total number of unique names in the index**: 842,503 (~45%)
-**Total number of unique original names**: 1,863,696
+**Total number of unique names in the index**: 843,609 (~45%)
+**Total number of unique original names**: 1,864,829
 
-## 6) Mapping matched names to `sourceTaxon` and `targetTaxon` columns of interactions records
+# 6) Mapping matched names to `sourceTaxon` and `targetTaxon` columns of interactions records
 
-### 6.1) Creating the mapping file
+## 6.1) Creating the mapping file
 
 The `translate-names` matcher uses a [CSV mapping file](https://github.com/globalbioticinteractions/globi-taxon-names/raw/main/taxon-name-mapping.csv) in the format:
 
@@ -590,15 +583,15 @@ nomer.taxon.name.correction.url=file:///home/jose_asalim_gmail_com/names-transla
 ...
 ```
 
-### 6.2) Prepare interactions records
+## 6.2) Prepare interactions records
 
-- Grab only necessary columns from interactions files
+- Grab only necessary columns from interactions file:
 `cat interactions.tsv.bz2 | bunzip2 | cut -f9,20,21,28,41,42,43,45 | bzip2 -c > interactions-short.tsv.bz2`
 
 - Remove quotes and commas from `sourceTaxon` and `targetTaxon`:
-`cat interactions-short.tsv.bz2 | bunzip2 | awk -F"\t" 'BEGIN{OFS="\t"}{tolower(gsub(/[",]/,"",$9));tolower(gsub(/[",]/,"",$28));print}' | sed 's/^[[:space:]+]//' | bzip2 -c > interactions-clean.tsv`
+`cat interactions-short.tsv.bz2 | bunzip2 | awk -F"\t" 'BEGIN{OFS="\t"}{tolower(gsub(/[",]/,"",$9));tolower(gsub(/[",]/,"",$28));print}' | sed 's/^[ \t]*//' | sed 's/[ \t]*\t/\t/' | bzip2 -c > interactions-clean.tsv.bz2`
 
-### 6.3) Running `translate-names` matcher
+## 6.3) Running `translate-names` matcher
 
 Change `nomer` configuration for `sourceTaxon`:
 ```properties
