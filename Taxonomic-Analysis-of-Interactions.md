@@ -3,7 +3,7 @@
 **Original number of interactions records**: 15,248,481
 `cat interactions-short.tsv.bz2 | bunzip2 | wc -l`
 
-**Number of interactions records after taxonomic normalization:**
+**Number of interactions records after taxonomic normalization:** 15,248,499
 `cat interactions-translate.tsv.bz2 | bunzip2 | wc -l`
 
 ## Interaction Types
