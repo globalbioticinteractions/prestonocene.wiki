@@ -1,15 +1,18 @@
 # Summary Statistics
 
+## Filter interaction with both `sourceTaxa` and `targetTaxa` normalized:
+`cat interactions-translate.tsv.bz2 | bunzip2 | cut -f1-7,11,21 | sed 's/#/\t/g' | awk -F$'\t' '{if (NF>=23) { print $0}}' | bzip2 -c > interactions-translate.tsv.bz2`
+
 **Original number of interactions records**: 15,248,481
 `cat interactions-short.tsv.bz2 | bunzip2 | wc -l`
 
-**Number of interactions records after taxonomic normalization:** 15,248,499
-`cat interactions-translate.tsv.bz2 | bunzip2 | wc -l`
+**Number of interactions records after taxonomic normalization:** 7,947,822 (52%)
+`cat interactions-translate-norm.tsv.bz2 | bunzip2 | wc -l`
 
 ## Interaction Types
 
 **Counting interaction types**:
-`cat interactions-translate.tsv.bz2 | bunzip2 | cut -f3 | sort | uniq -c | sort -nr`
+`cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f3 | sort | uniq -c | sort -nr`
 
 |Interaction Type|Count|%|
 |----------------|-----|-|
