@@ -620,3 +620,13 @@ Remove temporary file:
 
 **Total number of matches**:
 **Total number of missing names:**
+
+## 6.4) Transform interactions output
+
+Split field delimited by `#` into columns delimited by `\t`:
+```bash
+cat interactions-translate.tsv.bz2 | bunzip2 | sed 's/#/\t/g' | bzip2 -c > /tmp/interactions-translate.tsv.bz2
+mv /tmp/interactions-translate.tsv.bz2 interactions-translate.tsv.bz2
+```
+
+
