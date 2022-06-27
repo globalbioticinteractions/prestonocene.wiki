@@ -617,10 +617,6 @@ Run `nomer`:
 Remove temporary file:
 `rm interactions-aux.tsv.bz2`
 
-
-**Total number of matches**:
-**Total number of missing names:**
-
 ## 6.4) Transform interactions output
 
 Split field delimited by `#` into columns delimited by `\t`:
