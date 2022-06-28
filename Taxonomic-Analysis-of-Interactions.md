@@ -16,11 +16,11 @@
 
 |Interaction Type|Count|%|
 |----------------|-----|-|
-|interactsWith|6959537|87.5|
-|hasHost|551458|7.0|
-|adjacentTo|431129|5.4|
-|ectoparasiteOf|2965|<<1|
-|hostOf|1535|<<1|
+|interactsWith|6,959,537|87.5|
+|hasHost|551,458|7.0|
+|adjacentTo|431,129|5.4|
+|ectoparasiteOf|2,965|<<1|
+|hostOf|1,535|<<1|
 |hasParasite|596|<1|
 |parasiteOf|510|<1|
 |visitsFlowerOf|41|<<1|
@@ -41,28 +41,197 @@ cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f12 | sed 's/\s*|\s*/\n
 
 - `targetTaxon`:
 ```bash
-cat interactions-aux.tsv.bz2 | bunzip2 | cut -f20 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
-cat interactions-aux.tsv.bz2 | bunzip2 | cut -f22 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks >> /tmp/paths.tsv
+cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f22 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
+cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f20 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks >> /tmp/paths.tsv
 ```
 
+`head paths.tsv`
 ```tsv
+Plantae	kingdom
+Tracheophyta	phylum
+Magnoliopsida	class
+Malvales	order
+Cochlospermaceae	family
+Cochlospermum	genus
+Cochlospermum palmatifidum	species
+Plantae	kingdom
+Tracheophyta	phylum
+Magnoliopsida	class
 ```
 
 
 ### Kingdom
 
-`cat /tmp/paths.tsv | grep "kingdom" | sort | uniq -c | sort -nr`
+`cat paths.tsv | egrep "\bkingdom\b" | sort | uniq -c | sort -nr`
 
-
+```tsv
+12330126 Plantae	kingdom
+2250039 Animalia	kingdom
+1003279 Fungi	kingdom
+ 100940 Bacteria	kingdom
+  62861 Metazoa	kingdom
+  51161 Chromista	kingdom
+  44471 Viridiplantae	kingdom
+  11140 Protozoa	kingdom
+   4357 Archaeplastida	kingdom
+   3850 Chloroplastida	kingdom
+   3843 incertae sedis	kingdom
+    814 Viruses	kingdom
+    365 Archaea	kingdom
+    336 Orthornavirae	kingdom
+    152 Protista	kingdom
+     45 Shotokuvirae	kingdom
+     33 Heunggongvirae	kingdom
+     18 Bamfordvirae	kingdom
+      3 Pararnavirae	kingdom
+``
 | Kingdom | Count | % |
 |---------|-------|---|
 
 ### Phylum
 
-`cat /tmp/paths.tsv | grep "phylum" | sort | uniq -c | sort -nr`
+`cat paths.tsv | egrep "\bphylum\b" | sort | uniq -c | sort -nr`
 
 
 ```tsv
+11844707 Tracheophyta	phylum
+1284074 Arthropoda	phylum
+ 623441 Chordata	phylum
+ 594265 Ascomycota	phylum
+ 393833 Basidiomycota	phylum
+ 138301 Mollusca	phylum
+ 103841 Bryophyta	phylum
+  97288 Platyhelminthes	phylum
+  87150 Nematoda	phylum
+  69259 Proteobacteria	phylum
+  67270 Marchantiophyta	phylum
+  46562 Streptophyta	phylum
+  18102 Cnidaria	phylum
+  16784 Oomycota	phylum
+  15574 Porifera	phylum
+  14617 Apicomplexa	phylum
+  13401 Firmicutes	phylum
+  12462 Myzozoa	phylum
+  10404 Foraminifera	phylum
+  10212 Chlorophyta	phylum
+   9421 Acanthocephala	phylum
+   8990 Rhodophyta	phylum
+   7852 Bacteroidota	phylum
+   7055 Ochrophyta	phylum
+   6558 Glomeromycota	phylum
+   5947 Actinobacteriota	phylum
+   5880 Brachiopoda	phylum
+   3649 Spirochaetota	phylum
+   3588 Echinodermata	phylum
+   3530 Euglenozoa	phylum
+   2626 Mucoromycota	phylum
+   2581 Bryozoa	phylum
+   2570 Annelida	phylum
+   2446 Microsporidia	phylum
+   2438 Cyanobacteria	phylum
+   2402 Ciliophora	phylum
+   2337 Mycetozoa	phylum
+   1963 \N	phylum
+   1871 Campylobacterota	phylum
+   1835 Zygomycota	phylum
+   1400 Cercozoa	phylum
+   1279 Charophyta	phylum
+   1202 Chytridiomycota	phylum
+    961 Amoebozoa	phylum
+    941 Actinobacteria	phylum
+    757 Choanozoa	phylum
+    743 Pisuviricota	phylum
+    740 Metamonada	phylum
+    636 Myxozoa	phylum
+    530 Sarcomastigophora	phylum
+    499 Anthocerotophyta	phylum
+    450 Parabasalia	phylum
+    385 Nematomorpha	phylum
+    329 Entomophthoromycota	phylum
+    327 Blastocladiomycota	phylum
+    322 Miozoa	phylum
+    312 Tenericutes	phylum
+    292 Ctenophora	phylum
+    268 Spirochaetes	phylum
+    241 Rotifera	phylum
+    192 Nemertea	phylum
+    186 Haptophyta	phylum
+    165 Chloroflexota	phylum
+    164 Verrucomicrobiota	phylum
+    127 Halobacteriota	phylum
+    119 Thermoproteota	phylum
+    117 Bacteroidetes	phylum
+    116 Kamptozoa	phylum
+    109 Planctomycetota	phylum
+    109 Dicyemida	phylum
+    108 Acidobacteriota	phylum
+    105 Tardigrada	phylum
+    102 Evosea	phylum
+     93 Uroviricota	phylum
+     91 Kitrinoviricota	phylum
+     77 Desulfobacterota	phylum
+     76 Thermoplasmatota	phylum
+     76 Perkinsozoa	phylum
+     73 Gemmatimonadota	phylum
+     68 Negarnaviricota	phylum
+     66 Duplornaviricota	phylum
+     64 Endomyxa	phylum
+     63 Heterolobosea	phylum
+     58 Sipuncula	phylum
+     50 Lenarviricota	phylum
+     50 Fusobacteriota	phylum
+     49 Crenarchaeota	phylum
+     44 Discosea	phylum
+     39 Bigyra	phylum
+     38 Nucleocytoviricota	phylum
+     33 Peploviricota	phylum
+     30 Cressdnaviricota	phylum
+     27 Fornicata	phylum
+     27 Cryptophyta	phylum
+     27 Cossaviricota	phylum
+     26 Planctomycetes	phylum
+     26 Myxococcota	phylum
+     26 Methanobacteriota	phylum
+     24 Radiozoa	phylum
+     20 Synergistota	phylum
+     20 Gastrotricha	phylum
+     19 Fibrobacterota	phylum
+     17 Onychophora	phylum
+     17 Bdellovibrionota	phylum
+     15 Euryarchaeota	phylum
+     15 Elusimicrobiota	phylum
+     15 Deferribacterota	phylum
+     14 Nitrospirota	phylum
+     14 Deinococcota	phylum
+     12 Omnibacteria	phylum
+     11 Fusobacteria	phylum
+     11 Calcitarcha	phylum
+     10 Orthonectida	phylum
+      8 Aquificota	phylum
+      7 Xenacoelomorpha	phylum
+      7 Armatimonadota	phylum
+      6 Tubulinea	phylum
+      6 Chaetognatha	phylum
+      5 Protozoa	phylum
+      5 Preaxostyla	phylum
+      4 Nanoarchaeota	phylum
+      3 Phoronida	phylum
+      3 Lentisphaerae	phylum
+      3 Dependentiae	phylum
+      3 Cryptomycota	phylum
+      3 Artverviricota	phylum
+      2 Thermotogota	phylum
+      2 Sulcozoa	phylum
+      2 Nitrospinota	phylum
+      2 Chlamydiae	phylum
+      2 Cephalorhyncha	phylum
+      1 Zoopagomycota	phylum
+      1 Synergistetes	phylum
+      1 Rhombozoa	phylum
+      1 Preplasmiviricota	phylum
+      1 Hemichordata	phylum
+      1 Glaucophyta	phylum
+      1 Bacillariophyta	phylum
 ```
 
 ### Class
