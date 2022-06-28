@@ -1,7 +1,7 @@
 # Summary Statistics
 
 ## Filter interaction with both `sourceTaxa` and `targetTaxa` normalized:
-`cat interactions-translate.tsv.bz2 | bunzip2 | cut -f1-7,11,21 | sed 's/#/\t/g' | awk -F$'\t' '{if (NF>=23) { print $0}}' | bzip2 -c > interactions-translate.tsv.bz2`
+`cat interactions-translate.tsv.bz2 | bunzip2 | cut -f1-7,11,21 |  awk 'BEGIN{OFS=FS="\t"}{gsub("#","",$1); gsub("#","",$4); print}' | sed 's/#/\t/g' | awk -F$'\t' '{if (NF>=23) { print $0}}' | bzip2 -c > interactions-translate-norm.tsv.bz2`
 
 **Original number of interactions records**: 15,248,481
 `cat interactions-short.tsv.bz2 | bunzip2 | wc -l`
@@ -16,6 +16,18 @@
 
 |Interaction Type|Count|%|
 |----------------|-----|-|
+|interactsWith|6959537|87.5|
+|hasHost|551458|7.0|
+|adjacentTo|431129|5.4|
+|ectoparasiteOf|2965|<<1|
+|hostOf|1535|<<1|
+|hasParasite|596|<1|
+|parasiteOf|510|<1|
+|visitsFlowerOf|41|<<1|
+|hyperparasiteOf|29|<<1|
+|visits|12|<<1|
+|eats|8|<<1|
+|eatenBy|1|<<1|
 
 ## Interactions by taxonomic ranks
 
@@ -23,14 +35,14 @@
 
 - `sourceTaxon`:
 ```bash
-cat interactions-aux.tsv.bz2 | bunzip2 | head | cut -f11 | cut -d"#" -f7 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
-cat interactions-aux.tsv.bz2 | bunzip2 | head | cut -f11 | cut -d"#" -f4 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks > /tmp/paths.tsv
+cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f14 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
+cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f12 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks > /tmp/paths.tsv
 ```
 
 - `targetTaxon`:
 ```bash
-cat interactions-aux.tsv.bz2 | bunzip2 | head | cut -fX | cut -d"#" -f7 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
-cat interactions-aux.tsv.bz2 | bunzip2 | head | cut -fX | cut -d"#" -f4 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks >> /tmp/paths.tsv
+cat interactions-aux.tsv.bz2 | bunzip2 | cut -f20 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
+cat interactions-aux.tsv.bz2 | bunzip2 | cut -f22 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks >> /tmp/paths.tsv
 ```
 
 ```tsv
