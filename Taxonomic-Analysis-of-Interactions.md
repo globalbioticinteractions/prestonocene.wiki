@@ -237,45 +237,144 @@ Magnoliopsida	class
 
 ### Class
 
-`cat /tmp/paths.tsv | grep "class" | sort | uniq -c | sort -nr`
+`cat paths.tsv | grep "class" | sort | uniq -c | sort -nr | head -n20`
 
 
 ```tsv
+9345604 Magnoliopsida	class
+2098228 Liliopsida	class
+1177416 Insecta	class
+ 496098 Pinopsida	class
+ 293410 Lecanoromycetes	class
+ 235441 Agaricomycetes	class
+ 207618 Mammalia	class
+ 205306 Aves	class
+ 165695 Polypodiopsida	class
+ 131442 Pucciniomycetes	class
+ 127708 Gastropoda	class
+  95972 Sordariomycetes	class
+  93175 Bryopsida	class
+  91833 Dothideomycetes	class
+  82231 Actinopterygii	class
+  79777 Ascidiacea	class
+  64441 Jungermanniopsida	class
+  56432 Leotiomycetes	class
+  55230 Gnetopsida	class
+  48139 Gammaproteobacteria	class
 ```
 
 ### Order
 
-`cat /tmp/paths.tsv | grep "order" | sort | uniq -c | sort -nr`
+`cat paths.tsv | grep "order" | sort | uniq -c | sort -nr | head -n20`
 
 
 ```tsv
+1885992 Asterales	order
+1643696 Poales	order
+1129546 Caryophyllales	order
+ 805732 Fabales	order
+ 689732 Lamiales	order
+ 600181 Rosales	order
+ 585019 Fagales	order
+ 495980 Pinales	order
+ 491196 Hemiptera	order
+ 432092 Ericales	order
+ 403884 Boraginales	order
+ 398556 Hymenoptera	order
+ 391207 Malpighiales	order
+ 352923 Asparagales	order
+ 336523 Brassicales	order
+ 271498 Sapindales	order
+ 245572 Myrtales	order
+ 196065 Solanales	order
+ 179420 Gentianales	order
+ 169615 Ranunculales	order
 ```
 
 
 ### Family
 
-`cat /tmp/paths.tsv | grep "family" | sort | uniq -c | sort -nr`
+`cat paths.tsv | grep "family" | sort | uniq -c | sort -nr | head -n20`
 
 
 ```tsv
+1851641 Asteraceae	family
+1167520 Poaceae	family
+ 793186 Fabaceae	family
+ 451658 Fagaceae	family
+ 406506 Rosaceae	family
+ 355634 Cyperaceae	family
+ 340666 Pinaceae	family
+ 313107 Brassicaceae	family
+ 310421 Polygonaceae	family
+ 309270 Cactaceae	family
+ 257697 Asparagaceae	family
+ 220104 Boraginaceae	family
+ 207906 Amaranthaceae	family
+ 204089 Miridae	family
+ 197427 Polemoniaceae	family
+ 189126 Lamiaceae	family
+ 185377 Plantaginaceae	family
+ 166201 Euphorbiaceae	family
+ 164600 Onagraceae	family
+ 158528 Hydrophyllaceae	family
 ```
-
 
 ### Genus
 
-`cat /tmp/paths.tsv | grep "genus" | sort | uniq -c | sort -nr`
+`cat paths.tsv | grep "genus" | sort | uniq -c | sort -nr | head -n20`
 
 
 ```tsv
+351169 Quercus	genus
+ 214052 Carex	genus
+ 198940 Eriogonum	genus
+ 154188 Artemisia	genus
+ 154057 Salix	genus
+ 152567 Pinus	genus
+ 120469 Juniperus	genus
+ 110515 Ambrosia	genus
+ 100095 Phacelia	genus
+  96542 Opuntia	genus
+  87366 Fagus	genus
+  86927 Juncus	genus
+  85872 Euphorbia	genus
+  85087 Cryptantha	genus
+  84714 Triticum	genus
+  84014 Clavilithes	genus
+  83713 Yucca	genus
+  83279 Cylindropuntia	genus
+  82819 Larrea	genus
+  82715 Lupinus	genus
 ```
 
 
 ### Species
 
-`cat /tmp/paths.tsv | grep "species" | sort | uniq -c | sort -nr`
+`cat paths.tsv | grep "species" | sort | uniq -c | sort -nr | head -n20`
 
 
 ```tsv
+64299 Larrea tridentata	species
+  52848 Eriogonum fasciculatum	species
+  50311 Artemisia tridentata	species
+  44631 Pinus ponderosa	species
+  36828 Senegalia greggii	species
+  36428 Ambrosia dumosa	species
+  35607 Artemisia californica	species
+  34894 Adenostoma fasciculatum	species
+  34698 Baccharis salicina	species
+  30697 Gutierrezia sarothrae	species
+  27840 Juniperus osteosperma	species
+  27644 Ericameria nauseosa	species
+  23673 Erodium cicutarium	species
+  23141 Prosopis velutina	species
+  22472 Fouquieria splendens	species
+  22334 Opuntia engelmannii	species
+  22166 Yucca baccata	species
+  22072 Pinus monophylla	species
+  20920 Bouteloua gracilis	species
+  20342 Cylindropuntia acanthocarpa	species
 ```
 
 # Creating a postgres database 
