@@ -425,7 +425,7 @@ CREATE INDEX interaction_type_idx ON interactions (interaction_type);
 
 ## Initialize postgres
 
-`docker run postgis -v ./data:/... -p 5433:5432 -e ...`
+`docker run --name postgis_interactions -e POSTGRES_PASSWORD=******* -e POSTGRES_DB=interactions -v /home/jose_asalim_gmail_com/db/data:/var/lib/postgresql/data -v /home/jose_asalim_gmail_com/db/scripts:/docker-entrypoint-initdb.d  -d postgis/postgis:14-3.2`
 
 ```bash
 docker cp interactions-data.csv interactions_psql:~/`
