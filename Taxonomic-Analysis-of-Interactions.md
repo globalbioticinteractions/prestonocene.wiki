@@ -384,13 +384,13 @@ Magnoliopsida	class
 ```sql
 CREATE TABLE taxon (
    id SERIAL PRIMARY KEY,
-   kingdom varchar(20),
-   phylum varchar(50),
-   class varchar(50),
-   order varchar(50),
-   family varchar(50),
-   genus varchar(50),
-   species varchar(100)
+   t_kingdom varchar(20),
+   t_phylum varchar(50),
+   t_class varchar(50),
+   t_order varchar(50),
+   t_family varchar(50),
+   t_genus varchar(50),
+   t_species varchar(100)
 );
 
 CREATE TABLE interactions (
@@ -402,25 +402,25 @@ CREATE TABLE interactions (
   target_taxon_id varchar(50),
   target_taxon varchar(100),
   event_date date,
-  lat double,
-  lng double,
+  lat float,
+  lng float,
   locality text,
   geom POINT
-)
+);
 
-CREATE INDEX kingdom_hash_idx ON interactions(kingdom) USING hash;
-CREATE INDEX phylum_hash_idx ON interactions(phylum) USING hash;
-CREATE INDEX class_hash_idx ON interactions(class) USING hash;
-CREATE INDEX order_hash_idx ON interactions(order) USING hash;
-CREATE INDEX family_hash_idx ON interactions(family) USING hash;
-CREATE INDEX genus_hash_idx ON interactions(genus) USING hash;
-CREATE INDEX species_hash_idx ON interactions(species) USING hash;
+CREATE INDEX kingdom_hash_idx ON taxon USING hash (t_kingdom);
+CREATE INDEX phylum_hash_idx ON taxon  USING hash (t_phylum);
+CREATE INDEX class_hash_idx ON  taxon USING hash (t_class);
+CREATE INDEX order_hash_idx ON  taxon USING hash (t_order);
+CREATE INDEX family_hash_idx ON  taxon USING hash (t_family);
+CREATE INDEX genus_hash_idx ON  taxon USING hash (t_genus);
+CREATE INDEX species_hash_idx ON  taxon USING hash (t_species);
 
-CREATE INDEX source_taxon_hash_idx ON interactions(source_taxon) USING hash;
-CREATE INDEX source_taxon_btree_idx ON interactions(source_taxon) USING btree;
-CREATE INDEX target_taxon_hash_idx ON interactions(target_taxon) USING hash;
-CREATE INDEX target_taxon_btree_idx ON interactions(target_taxon) USING btree;
-CREATE INDEX interaction_type_idx ON interactions(interaction_type);
+CREATE INDEX source_taxon_hash_idx ON interactions  USING hash (source_taxon);
+CREATE INDEX source_taxon_btree_idx ON interactions  USING btree (source_taxon);
+CREATE INDEX target_taxon_hash_idx ON interactions  USING hash (target_taxon);
+CREATE INDEX target_taxon_btree_idx ON interactions  USING btree (target_taxon);
+CREATE INDEX interaction_type_idx ON interactions (interaction_type);
 ```
 
 ## Initialize postgres
