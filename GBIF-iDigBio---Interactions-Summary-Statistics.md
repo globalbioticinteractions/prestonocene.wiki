@@ -179,7 +179,7 @@ The *potential interactions* records contains many expressions for **interaction
 
 ### Interaction types of records with *recognized interactions*
 
-`cat interactions.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr``
+`cat interactions.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr`
 
 ```
 4515410 interactsWith
