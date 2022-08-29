@@ -47,7 +47,7 @@ cat reviews.txt.bz2 | bunzip2 | grep scanned | cut -f6 | pv -l | grep -o -P "[0-
 
 ```
 cat reviews.txt.bz2 | bunzip2 | grep context | wc -l
-108780462
+108781392
 ```
 
 ### Number of recognized interactions
@@ -60,8 +60,8 @@ cat interactions.tsv.bz2 | bunzip2 | wc -l
 
 Number of datasets (DwC-A) | 58,504 |
 ---| --- |
-Number of Records scanned | **574,715,196** |
-Number of potential interactions* | **108,780,462** |
+Number of Records scanned | **713,640,623** |
+Number of potential interactions* | **108,781,392** |
 Number of recognized interactions** | **9,235,859** |
 
 * *Total of potential interactions*: includes all DwC-A records which has **non-empty** values for any term indexed by `elton`. 
@@ -73,28 +73,27 @@ Number of recognized interactions** | **9,235,859** |
 Top 20 *unsupported interaction types*:
 
 `cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr | head -20`
-
 ```
- 535118 sameAs
- 475992 has background sounds
- 115755 on same slab
-  84141 has host
-  34233 Host of
-  31829 on same slide
-  23462 Encontrado sobre
-  19504 original label stored with this specimen
-  14359 symbiont of
-   9526 Associated Plant
-   7915 from same original lot
-   6477 Canis latrans (Canidae)
-   6347 foraging on
-   6338 Associated species
-   6011 cloned from record
-   4364 Co-occurring
-   3762 Visits flowers of
-   3734 Parasite
-   3552 Associates
-   3270 Fauna associated with
+ 18084550 ecologicallyOccursWith
+ 2606559 sameAs
+ 520486 Common lichens
+ 357858 Lichens Collected
+ 318722 Habitat
+ 266439 Common Lichens
+ 199963 Elemental analysis material
+ 198111 Other lichens
+ 110975 Ecological remarks by collector(s)
+ 106134 Elemental Analysis Material
+ 104822 Herbarium collection
+ 103308 slope aspect
+ 103184 slope gradient
+  96444 Old Comments
+  89531 soil type order
+  87458 Other associated plants include
+  85943 Collected from
+  85244 original label stored with this specimen
+  82514 has host
+  81926 Host part
 ```
 
 A complete list of *unsupported interaction types* can be found at [Unsupported Interaction Types](https://github.com/globalbioticinteractions/prestonocene/blob/3ea867597953ec5f1c01c42ba5765b1320e11794/unsupported_interaction_types.tsv).
