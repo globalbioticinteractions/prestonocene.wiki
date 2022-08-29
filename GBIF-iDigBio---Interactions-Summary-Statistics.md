@@ -47,13 +47,13 @@ cat reviews.txt.bz2 | bunzip2 | grep scanned | cut -f6 | pv -l | grep -o -P "[0-
 
 ```
 cat reviews.txt.bz2 | bunzip2 | grep context | wc -l
-108780462
+30167984
 ```
 
 ### Number of recognized interactions
 ```
 cat interactions.tsv.bz2 | bunzip2 | wc -l
-76185478
+15248478
 ```
 
 ### Summary 
@@ -61,8 +61,8 @@ cat interactions.tsv.bz2 | bunzip2 | wc -l
 Number of datasets (DwC-A) | 58,504 |
 ---| --- |
 Number of Records scanned | **574,715,196** |
-Number of potential interactions* | **108,780,462** |
-Number of recognized interactions** | **76,185,478** |
+Number of potential interactions* | **30,167,984** |
+Number of recognized interactions** | **15,248,478** |
 
 * *Total of potential interactions*: includes all DwC-A records which has **non-empty** values for any term indexed by `elton`. 
  
@@ -179,7 +179,7 @@ The *potential interactions* records contains many expressions for **interaction
 
 ### Interaction types of records with *recognized interactions*
 
-`cat interactions.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr`
+`cat interactions.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr``
 
 ```
 4515410 interactsWith
