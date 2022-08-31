@@ -53,7 +53,7 @@ cat reviews.txt.bz2 | bunzip2 | grep context | wc -l
 ### Number of recognized interactions
 ```
 cat interactions.tsv.bz2 | bunzip2 | wc -l
-9235859
+101446239
 ```
 
 ### Summary 
