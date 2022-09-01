@@ -66,7 +66,7 @@ Number of recognized interactions** | **9,235,859** |
 
 * *Total of potential interactions*: includes all DwC-A records which has **non-empty** values for any term indexed by `elton`. 
  
-** *Total of recognized interactions*: includes all DwC-A records which has **valid** values for any term indexed by `elton`. A record is valid if it contains a recognized **interaction type** (see [interaction types mappings]() for a list of recognized interaction types) and non-empty names for the `sourceTaxon` and `targetTaxon` (even if it is not a valid taxon name).
+** *Total of recognized interactions*: includes all DwC-A records which has **valid** values for any term indexed by `elton`. A record is valid if it contains a recognized **interaction type** (see [interaction types mappings](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv) for a list of recognized interaction types) and non-empty names for the `sourceTaxon` and `targetTaxon` (even if it is not a valid taxon name).
 
 #### Unsupported *interaction types*
 
@@ -96,21 +96,21 @@ Top 20 *unsupported interaction types*:
   43680 and Ivesia santolinoides. Wet meadow areas had
 ```
 
-A complete list of *unsupported interaction types* can be found at [Unsupported Interaction Types](https://github.com/globalbioticinteractions/prestonocene/blob/3ea867597953ec5f1c01c42ba5765b1320e11794/unsupported_interaction_types.tsv).
+A complete list of *unsupported interaction types* and the mapping to Relations Ontology can be found at [Interaction Types Mapping](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv).
 
 \* *The unsupported interaction types can be mapped to **supported types** (types in Relation Ontology) and then providing a `interaction_types_mappings.csv` to `elton`.*
 
 #### Examples of *recognized interactions*:
 
 
-`cat interactions.tsv.bz2 | bunzip2 | head -n 5`:
+`cat interactions.tsv.bz2 | bunzip2 | head -n5`:
 
 ```tsv
-https://en.wiktionary.org/wiki/support	PUJ:MPUJ_PECES:9671	MPUJ:9671	MPUJ-PECES	RNC:012	Pontificia Universidad Javeriana (PUJ)		Creagrutus calai	Animalia | Chordata | Actinopteri | Characiformes | Characidae | Creagrutus | Creagrutus calai	kingdom | phylum | class | order | family | genus | species			http://purl.obolibrary.org/obo/RO_0002627	killedBy							vehicle								PreservedSpecimen	2014-01-23T00:00:00Z	2.47	-73.74		ICT 06. Caño Canoas			PUJ:MPUJ_PECES:9671	local	hash://sha256/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196 via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196/./			0.12.3
-https://en.wiktionary.org/wiki/support	PUJ:MPUJ_PECES:4906	MPUJ:4906	MPUJ-PECES	RNC:012	Pontificia Universidad Javeriana (PUJ)		Prochilodus magdalenae			Animalia | Chordata | Actinopteri | Characiformes | Prochilodontidae | Prochilodus | Prochilodus magdalenae	kingdom | phylum | class | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002627	killedBy						vehicle												PreservedSpecimen	2009-10-27T00:00:00Z	5.39	-74.77		Vereda el Gigante, Finca la Española, río Purnio			PUJ:MPUJ_PECES:4906	local	hash://sha256/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196 via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196/./			0.12.3
-https://en.wiktionary.org/wiki/support	PUJ:MPUJ_PECES:4905	MPUJ:4905	MPUJ-PECES	RNC:012	Pontificia Universidad Javeriana (PUJ)		Hoplias malabaricusAnimalia | Chordata | Actinopteri | Characiformes | Erythrinidae | Hoplias | Hoplias malabaricus	kingdom | phylum | class | order | family | genus | species			http://purl.obolibrary.org/obo/RO_0002627	killedBy							vehicle								PreservedSpecimen	2009-10-27T00:00:00Z	5.39	-74.77		Vereda el Gigante, Finca la Española, río Purnio			PUJ:MPUJ_PECES:4905	local	hash://sha256/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196 via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196/./			0.12.3
-https://en.wiktionary.org/wiki/support	PUJ:MPUJ_PECES:4904	MPUJ:4904	MPUJ-PECES	RNC:012	Pontificia Universidad Javeriana (PUJ)		Megaleporinus muyscorum			Animalia | Chordata | Actinopteri | Characiformes | Anostomidae | Megaleporinus | Megaleporinus muyscorum	kingdom | phylum | class | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002627	killedBy						vehicle												PreservedSpecimen	2009-10-27T00:00:00Z	5.39	-74.77		Vereda el Gigante, Finca la Española, río Purnio			PUJ:MPUJ_PECES:4904	local	hash://sha256/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196 via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/0022ef1d694d7f0ccb1317b88b4a31684210a464cd6ad4ccee3bc95cbf597196/./			0.12.3
-https://en.wiktionary.org/wiki/support	4869405	ESA118306	ESA		ESA		Maranta protracta			Marantaceae | Maranta | Maranta protracta	family | genus | species							http://purl.obolibrary.org/obo/RO_0002627	killedBy				vehicle												PreservedSpecimen	0017-01-01T00:00:00Z					4869405	local	hash://sha256/001c1c0077ed7d7bba9a789dbc76ce058b26e5cd8818439cebdc9f34a4e1f58e via hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03	file:///data/globi-gbif-latest/001c1c0077ed7d7bba9a789dbc76ce058b26e5cd8818439cebdc9f34a4e1f58e/./			0.12.3
+argumentTypeId	sourceOccurrenceId	sourceCatalogNumber	sourceCollectionCode	sourceCollectionId	sourceInstitutionCode	sourceTaxonId	sourceTaxonName	sourceTaxonRank	sourceTaxonPathIds	sourceTaxonPath	sourceTaxonPathNames	sourceBodyPartId	sourceBodyPartName	sourceLifeStageId	sourceLifeStageName	sourceSexId	sourceSexName	interactionTypeId	interactionTypeName	targetOccurrenceId	targetCatalogNumber	targetCollectionCode	targetCollectionId	targetInstitutionCode	targetTaxonId	targetTaxonName	targetTaxonRank	targetTaxonPathIds	targetTaxonPath	targetTaxonPathNames	targetBodyPartId	targetBodyPartName	targetLifeStageId	targetLifeStageName	targetSexId	targetSexName	basisOfRecordId	basisOfRecordName	http://rs.tdwg.org/dwc/terms/eventDate	decimalLatitude	decimalLongitude	localityId	localityName	referenceDoireferenceUrl	referenceCitation	namespace	citation	archiveURI	lastSeenAt	contentHash	eltonVersion
+https://en.wiktionary.org/wiki/support			USON	b0f40a47-060e-44e0-a38b-2d9af2293648	UNISON		Amoreuxia palmatifida			Plantae | Magnoliophyta | Malvales | Bixaceae | Amoreuxia | Amoreuxia palmatifida	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Bursera fagaroides												PreservedSpecimen	2004-09-04T00:00:00Z	28.9849	-110.952		Cerro Agua Lurca		https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	local	Salim, J.A.; Poelen, J.; Seltmann, K. GBIF/iDiBio Interaction records	file:///dados1/jose/./		0.12.4
+https://en.wiktionary.org/wiki/support			USON	b0f40a47-060e-44e0-a38b-2d9af2293648	UNISON		Amoreuxia palmatifida			Plantae | Magnoliophyta | Malvales | Bixaceae | Amoreuxia | Amoreuxia palmatifida	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Stenocereus thurberi												PreservedSpecimen	2004-09-04T00:00:00Z	28.9849	-110.952		Cerro Agua Lurca		https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	local	Salim, J.A.; Poelen, J.; Seltmann, K. GBIF/iDiBio Interaction records	file:///dados1/jose/./		0.12.4
+https://en.wiktionary.org/wiki/support			USON	b0f40a47-060e-44e0-a38b-2d9af2293648	UNISON		Amoreuxia palmatifida			Plantae | Magnoliophyta | Malvales | Bixaceae | Amoreuxia | Amoreuxia palmatifida	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Lycium berlandieri												PreservedSpecimen	2004-09-04T00:00:00Z	28.9849	-110.952		Cerro Agua Lurca		https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	local	Salim, J.A.; Poelen, J.; Seltmann, K. GBIF/iDiBio Interaction records	file:///dados1/jose/./		0.12.4
+https://en.wiktionary.org/wiki/support			USON	b0f40a47-060e-44e0-a38b-2d9af2293648	UNISON		Amoreuxia palmatifida			Plantae | Magnoliophyta | Malvales | Bixaceae | Amoreuxia | Amoreuxia palmatifida	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Acacia willardiana												PreservedSpecimen	2004-09-04T00:00:00Z	28.9849	-110.952		Cerro Agua Lurca		https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	local	Salim, J.A.; Poelen, J.; Seltmann, K. GBIF/iDiBio Interaction records	file:///dados1/jose/./		0.12.4
 ```
 
 ## DwC Terms and Interactions
@@ -181,31 +181,26 @@ The *potential interactions* records contains many expressions for **interaction
 `cat interactions.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr`
 
 ```
-70896783 interactsWith
-3102678 adjacentTo
-1319555 hasHost
- 391690 coOccursWith
- 174365 parasiteOf
- 152066 hasParasite
-  89246 hostOf
-  45021 killedBy
-   8078 visitsFlowersOf
-   3528 createsHabitatFor
-   1713 preysOn
-    202 symbiontOf
-    198 eatenBy
-    166 eats
+80265666 interactsWith
+18935528 coOccursWith
+1232742 hasHost
+ 795893 adjacentTo
+ 130612 hostOf
+  32614 symbiontOf
+  17225 hasParasite
+  12665 parasiteOf
+   7125 visitsFlowersOf
+   6144 createsHabitatFor
+   4377 ectoparasiteOf
+   3416 epiphyteOf
+   1726 preysOn
+    251 eats
      61 hyperparasiteOf
      42 visits
+     38 eatenBy
      36 visitedBy
-     22 pathogenOf
+     30 acquiresNutrientsFrom
+     17 pathogenOf
+     15 preyedUponBy
      15 parasitoidOf
-     11 preyedUponBy
-      1 interactionTypeName
-      1 ectoparasiteOf
 ```
-### TODO's
-
-- Resolve URI's in `associatedOccurrecens` to get taxonomic data
-- Normalize taxonomic names (synonyms, miss spelling, fuzzy matches)
-- Re-run `elton` with the `interaction_types.tsv` file (*unsupported interaction types* mapped to RO)
