@@ -74,26 +74,26 @@ Top 20 *unsupported interaction types*:
 
 `cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr | head -20`
 ```
- 18084550 ecologicallyOccursWith
- 2606559 sameAs
  520486 Common lichens
  357858 Lichens Collected
- 318722 Habitat
  266439 Common Lichens
  199963 Elemental analysis material
  198111 Other lichens
- 110975 Ecological remarks by collector(s)
+ 159600 Locality String
  106134 Elemental Analysis Material
  104822 Herbarium collection
- 103308 slope aspect
- 103184 slope gradient
-  96444 Old Comments
-  89531 soil type order
   87458 Other associated plants include
-  85943 Collected from
   85244 original label stored with this specimen
-  82514 has host
   81926 Host part
+  80667 Collected from
+  69118 uplands
+  62475 moss over rock. Common Lichens
+  59382 and Xylorhiza tortifolia. Annuals
+  50920 Rozeira & Fontes 1950 (=Holco mollis-Betuletum celtibericae (Romero 1993
+  45563 large Woodwardia fimbriata at small spring. Other vascular plants associated with the creek bottom or chaparral slopes include
+  45080 Brickellia coulteri.  On east slope
+  44100 Rusavskia elegans. Bark/wood/twigs
+  43680 and Ivesia santolinoides. Wet meadow areas had
 ```
 
 A complete list of *unsupported interaction types* can be found at [Unsupported Interaction Types](https://github.com/globalbioticinteractions/prestonocene/blob/3ea867597953ec5f1c01c42ba5765b1320e11794/unsupported_interaction_types.tsv).
