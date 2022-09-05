@@ -25,7 +25,7 @@ cat names-1.tsv | wc -l
 # 2) Clean taxonomic names
 
 Remove non-ascii character from names:
-`cat names-1.tsv | sed 's/[^a-zA-Z[:space:]-]//g' | sed 's/^[[:space:]]//g' | sed 's/[[:space:]]$//g'| paste names-1.tsv - > names-clean-2.tsv`
+`cat names-1.tsv | sed 's/[^a-zA-Z[:space:]\.-]//g' | sed 's/^[[:space:]]//g' | sed 's/[[:space:]]$//g'| paste names-1.tsv - > names-clean-2.tsv`
 
 ```tsv
  pseudosericea × Potentilla jepsonii	pseudosericea  Potentilla jepsonii
