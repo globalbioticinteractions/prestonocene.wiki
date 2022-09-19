@@ -60,7 +60,7 @@ cat interactions.tsv.bz2 | bunzip2 | wc -l
 
 Number of datasets (DwC-A) | 58,504 |
 ---| --- |
-Number of Records scanned | **574,715,196** |
+Number of Records scanned | **713,640,623** |
 Number of potential interactions* | **30,167,984** |
 Number of recognized interactions** | **15,248,478** |
 
