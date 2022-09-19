@@ -4,18 +4,6 @@
 cat interactions.tsv | cut --output-delimiter=$'\n' -f9,28 | sort | uniq > names-1.tsv
 ```
 
-```tsv
-"
-" Acourtia thurberi
-" Fraxinus velutina
-" Mandeville brachysiphon
-" Nolina microcarpa
-" Rhus aromatica
-" Sarcomphalus obtusifolius
-" Schizachyrium sp.
-" a bacterial disease.
-```
-
 ## Number of names
 ```bash
 cat names-1.tsv | wc -l
@@ -24,8 +12,25 @@ cat names-1.tsv | wc -l
 
 # 2) Clean taxonomic names
 
-Remove non-ascii character and capitalize taxonomic names:
-`cat names-1.tsv | sed 's/[^a-zA-Z[:space:]-]//g' | sed 's/^[[:space:]]//g' | sed 's/[[:space:]]$//g'| sed 's/.*/\u$/' | paste names-1.tsv - > names-clean-2.tsv`
+Remove non-ascii character and capitalize taxonomic names. Also remove some records which are known to not be taxon names.
+
+```bash
+cat names-1.tsv | sed 's/[^a-zA-Z[:space:]-]//g' | \
+sed 's/^[[:space:]]//g' | \
+sed 's/[[:space:]]$//g'| \
+sed 's/.*/\u$/' | \
+paste names-1.tsv - | \
+egrep -v "^IP\." | \
+egrep -v "^IPJ\." | \
+egrep -v "^UCSC" | \
+egrep -v "^ADGC" > names-clean-2.tsv
+```
+
+Number of remain names:
+```bash
+cat names-clean-2.tsv | wc -l
+841731
+```
 
 # 3) Find taxonomic names
 
@@ -54,26 +59,33 @@ cat "$@" | parallel -j`nproc` -k findname
 
 Run: `./gnfinder.sh names-clean-2.tsv > names-gnfinder-3.tsv`
 
-**Number of unrecognized names:** 952,357 **
-**Number of names found by `GNFinder`**: 1,005,349 (51%)
-```
+
+```bash
 cat names-gnfinder-3.tsv | wc -l
 904084
 ```
 
-# 4) Exact matching using `nomer`
+Number of unique names found by `gnfinder`:
+
+```bash
+cat names-gnfinder-3.tsv | cut -f3 | sort | uniq | wc -l
+473712
+```
+
+# 4) Exact matching using `nomer` offline matchers
 
 `Nomer` was used to find names in different taxonomic catalogs:
- - GBIF
- - Catalogue of Life (CoL)
- - ITIS
- - NBCI
- - OTT
+ - GBIF (gbif)
+ - Catalogue of Life (col)
+ - ITIS (itis)
+ - NBCI (ncbi)
+ - Fungorum (indexfungorum)
+ - DiscoverLife (discoverlife)
 
 The following configuration was used during `nomer` execution:
 
 ```properties
-nomer.append.schema.output=[{"column":0,"type":"externalId"},{"column": 1,"type":"name"},{"column": 2,"type":"rank"},{"column": 3,"type":"commonNames"},{"column": 4,"type":"path"},{"column": 5,"type":"pathIds"},{"column": 6,"type":"pathNames"},{"column": 7,"type":"externalUrl"},{"column": 8,"type":"thumbnailUrl"}]
+nomer.append.schema.output=[{"column":0,"type":"externalId"},{"column": 1,"type":"name"},{"column": 2,"type":"rank"},{"column": 3,"type":"commonNames"},{"column": 4,"type":"path"},{"column": 5,"type":"pathIds"},{"column": 6,"type":"pathNames"},{"column": 7,"type":"externalUrl"}]
 nomer.cache.dir=./.nomer
 nomer.col.name_usage.reverse_sorted=false
 nomer.col.name_usage.url=zip:https://download.catalogueoflife.org/col/latest_coldp.zip!/NameUsage.tsv
@@ -105,318 +117,383 @@ nomer.taxon.rank.map.url=
 nomer.term.cache.url=https://zenodo.org/record/6394935/files/taxonCache.tsv.gz
 nomer.term.map.maxLinksPerTerm=125
 nomer.term.map.url=https://zenodo.org/record/6394935/files/taxonMap.tsv.gz
-``` 
-
-## 4.1) GBIF Matcher
-
-`cat names-gnfinder-3.tsv | nomer append gbif -p nomer.properties > names-nomer-gbif.tsv`
-
-**Total number of names found by `nomer`**: 746,447
 ```
-grep -v NONE names-nomer-gbif.tsv | wc -l
+
+In order to produce a more complete list of recognized/valid names, the results of the taxonomic catalogues are merge into a *names index*.
+The *index* was produced by running `nomer` sequentially over the non-matching names (*NONE*) according the following order: **gbif --> col --> itis --> ncbi --> indexfungorum --> discoverlife**
+
+## 4.1) GBIF
+```bash
+cat names-gnfinder-3.tsv | nomer append gbif -p nomer.properties > names-nomer-gbif.tsv
+```
+
+**Matched names**:
+```bash
+cat names-nomer-gbif.tsv | grep -v NONE | wc -l
 746447
+cat names-nomer-gbif.tsv | grep -v NONE | cut -f6 | sort | uniq | wc -l
+189872
 ```
 
-**Total number of names not found by `nomer`**: 392,481
-```
-grep NONE names-nomer-gbif.tsv | wc -l
+**Unmatched names**:
+```bash
+cat names-nomer-gbif.tsv | grep NONE | wc -l
 392481
 ```
 
-## 4.4) Resolving names multiple catalogues
-
-In order to produce a more complete list of recognized/valid names, the results of the taxonomic catalogues are merge into a *names index*.
-The *index* was produced by running `nomer` sequentially over the non-matching names (*NONE*) according the following order: **GBIF --> CoL --> ITIS --> NBCI --> OTT**
-
+**Timing**:
 ```
-grep -v NONE names-nomer-gbif.tsv > names-index.tsv
-grep NONE names-nomer-gbif.tsv | cut -f1-3 | nomer append col -p nomer.properties > names-aux.tsv
-
-grep -v NONE names-aux.tsv >> names-index.tsv
-grep NONE names-aux.tsv | cut -f1-3 | nomer append itis -p nomer.properties > names-aux.tsv
-
-grep -v NONE names-aux.tsv >> names-index.tsv
-grep NONE names-aux.tsv | cut -f1-3 | nomer append ncbi -p nomer.properties > names-aux.tsv
-
-grep -v NONE names-aux.tsv >> names-index.tsv
-grep NONE names-aux.tsv | cut -f1-3 | nomer append ott -p nomer.properties > names-aux.tsv
-
-grep -v NONE names-aux.tsv >> names-index.tsv
-grep NONE names-aux.tsv | cut -f1-3 > names-none.tsv
+real	6m39,475s
+user	2m14,402s
+sys	0m20,500s
 ```
 
-**Total number of matched names after merging**: 1,275,436 
-**Total number of non-matched names after merging**: 136,702
 
-Examples of non-matched names:
-`head names-none.tsv`
-
-```tsv
-" Mandeville brachysiphon	Mandeville brachysiphon	Mandeville brachysiphon	NONE		Mandeville brachysiphon							
-"(occasional) Hydrodiction utriculatum"	occasional Hydrodiction utriculatum	Hydrodiction utriculatum	NONE		Hydrodiction utriculatum					
-"Boemerica cylindrica"	Boemerica cylindrica	Boemerica cylindrica	NONE		Boemerica cylindrica							
-"Crescentea alata."	Crescentea alata.	Crescentea alata	NONE		Crescentea alata							
-"Dunderbergia" granulosa	Dunderbergia granulosa	Dunderbergia granulosa	NONE		Dunderbergia granulosa							
-"Duneus garryana"	Duneus garryana	Duneus garryana	NONE		Duneus garryana							
-"Hooker's Primrose Onothera hookeri	Hookers Primrose Onothera hookeri	Onothera hookeri	NONE		Onothera hookeri							
-"Lefachigo pinnata"	Lefachigo pinnata	Lefachigo pinnata	NONE		Lefachigo pinnata							
-& Chrysopsis zionis	Chrysopsis zionis	Chrysopsis zionis	NONE		Chrysopsis zionis							
-& Pimelia spectabilis	Pimelia spectabilis	Pimelia spectabilis	NONE		Pimelia spectabilis
-```
-
-Most of non-matched names are misspelling (e.g: *Mandeville brachysiphon* ---> *Mandevilla brachysiphon*) or the genus is abbreviated (e.g: *U. americana*). 
-
-**Note:** `nomer append` may return more than one result per input names, and so, the total number of matched names varies between matchers. But the number of non-matched names is a good comparison between the completeness of each catalog.
-
-# 5) Fuzzy Match names
-
-[GNMatcher](https://github.com/gnames/gnmatcher) allows to fuzzy match of taxonomic names. The names **not found** in the previous step were used as input in `gnmatcher` to fix possible misspelling names.
-
-~A local installation of `gnmatcher` was used (docker container) using a [dump of GN database] (http://opendata.globalnames.org/dumps/gnames-latest.tar.gz).~
+## 4.2) Catalogue of Life (CoL)
 
 ```bash
-cat names-none.tsv | cut -f3 | sed -e:n -e$\bo -e'N;s/\n/&/5000;to' -ebn -e:o -e'y/\n/,/' | sed 's/,/","/g' | xargs -i -d'\n' -n 1  curl --stderr - -S -f -s -X POST https://matcher.globalnames.org/api/v0/matches -H "accept: application/json" -H  "Content-Type: application/json" -d "{\"names\": [\"{}\"]}" | jq -r 'try (.matches[] | if .matchType != "NoMatch" then .matchItems | min_by(.editDistance) | .matchString else .input end) catch "ERROR" ' | paste names-none.tsv - > names-gnmatcher-5.tsv
-``` 
-
-**Time:**
-```
-real	6m47.459s
-user	7m4.052s
-sys	0m3.471s
+cat names-gnfinder-3.tsv | nomer append col -p nomer.properties > names-nomer-col.tsv
 ```
 
-## 5.1) Exact matching using `nomer` (2nd iteration)
-
-The output produced by `gnmatcher` was used as input for `nomer` in the same other as before: **GBIF --> Col --> ITIS --> NCBI --> OTT**, but instead of using the **third column** in `nomer.schema.input` configuration file the *fourth column* was used (`gnamatcher output`):
-
-```properties
-...
-nomer.schema.input=[{"column": 3,"type":"name"}]
-...
+**Matched names**:
+```bash
+cat names-nomer-col.tsv | grep -v NONE | wc -l
+545108
+cat names-nomer-col.tsv | grep -v NONE | cut -f6 | sort | uniq | wc -l
+162688
 ```
 
-#### GBIF
-
-`cat names-gnmatcher-5.tsv | nomer append gbif -p nomer.properties > names-gnmatcher-nomer-gbif.tsv`
-
-**Total number of names found**: 132,326
-``bash
-grep -v NONE names-gnmatcher-nomer-gbif.tsv | wc -l
-13226
+**Unmatched names**:
+```bash
+cat names-nomer-col.tsv | grep NONE | wc -l
+428019
 ```
 
-**Total number of names not found**: 53,585 
-``bash
-grep NONE names-gnmatcher-nomer-gbif.tsv | wc -l
-53585
+**Timing**:
+```
+real	6m37,537s
+user	2m54,598s
+sys	0m18,444s
 ```
 
-**Time**:
-```
-real	0m16.109s
-user	0m28.172s
-sys	0m2.693s
-```
-#### CoL
+## 4.3) ITIS
 
-`grep NONE names-gnmatcher-nomer-gbif.tsv | cut -f1-4 | nomer append col -p nomer.properties > names-gnmatcher-nomer-col.tsv`
-
-**Total number of names found**: 120
-``bash
-grep -v NONE names-gnmatcher-nomer-col.tsv | wc -l
-120
+```bash
+cat names-gnfinder-3.tsv | nomer append itis -p nomer.properties > names-nomer-itis.tsv
 ```
 
-**Total number of names not found**: 53,462
-``bash
-grep NONE names-gnmatcher-nomer-col.tsv | wc -l
-53462
+**Matched names**:
+```bash
+cat names-nomer-itis.tsv | grep -v NONE | wc -l
+347508
+cat names-nomer-itis.tsv | grep -v NONE | cut -f6 | sort | uniq | wc -l
+76890
 ```
 
-**Time**:
-```
-real	0m4.567s
-user	0m13.872s
-sys	0m1.121s
-```
-### ITIS
-
-`grep NONE names-gnmatcher-nomer-col.tsv | cut -f1-4 | nomer append itis -p nomer.properties > names-gnmatcher-nomer-itis.tsv`
-
-**Total number of names found**: 158
-``bash
-grep -v NONE names-gnmatcher-nomer-itis.tsv | wc -l
-158
+**Unmatched names**:
+```bash
+cat names-nomer-itis.tsv | grep NONE | wc -l
+567829
 ```
 
-**Total number of names not found**: 53,308
-``bash
-grep NONE names-gnmatcher-nomer-itis.tsv | wc -l
-53308
+**Timing**:
+```
+real	3m2,181s
+user	1m38,765s
+sys	0m14,242s
 ```
 
-**Time**:
-```
-real	0m4.308s
-user	0m13.442s
-sys	0m1.127s
-```
+## 4.4) NCBI
 
-### NCBI
-
-`grep NONE names-gnmatcher-nomer-itis.tsv | cut -f1-4 | nomer append ncbi -p nomer.properties > names-gnmatcher-nomer-ncbi.tsv`
-
-**Total number of names found**: 441
-``bash
-grep -v NONE names-gnmatcher-nomer-ncbi.tsv | wc -l
-441
+```bash
+cat names-gnfinder-3.tsv | nomer append ncbi -p nomer.properties > names-nomer-ncbi.tsv
 ```
 
-**Total number of names not found**: 52,867
-``bash
-grep NONE names-gnmatcher-nomer-ncbi.tsv | wc -l
-52867
+**Matched names**:
+```bash
+cat names-nomer-ncbi.tsv | grep -v NONE | wc -l
+425748
+cat names-nomer-ncbi.tsv | grep -v NONE | cut -f6 | sort | uniq | wc -l
+133986
 ```
 
-**Time**:
-```
-real	0m4.400s
-user	0m13.217s
-sys	0m1.146s
-```
-### OTT
-
-`grep NONE names-gnmatcher-nomer-ncbi.tsv | cut -f1-4 | nomer append ott -p nomer.properties > names-gnmatcher-nomer-ott.tsv`
-
-**Total number of names found**: 1000
-``bash
-grep -v NONE names-gnmatcher-nomer-ott.tsv | wc -l
-1000
+**Unmatched names**:
+```bash
+cat names-nomer-ncbi.tsv | grep NONE | wc -l
+485989
 ```
 
-**Total number of names not found**: 52,392
-``bash
-grep NONE names-gnmatcher-nomer-ott.tsv | wc -l
-52392
+**Timing**:
+```
+real	10m15,315s
+user	2m3,297s
+sys	0m17,801s
 ```
 
-**Time**:
-```
-real	0m4.987s
-user	0m15.276s
-sys	0m1.285s
+## 4.5) Open Tree of Life (OTT)
+
+```bash
+cat names-gnfinder-3.tsv | nomer append ott -p nomer.properties > names-nomer-ott.tsv
 ```
 
-### The unmatched names
+**Matched names**:
+```bash
+cat names-nomer-ott.tsv | grep -v NONE | wc -l
+2028580
+cat names-nomer-ott.tsv | grep -v NONE | cut -f6 | sort | uniq | wc -l
+170961
+```
 
-Get the list of unmatched names:
-`grep NONE names-gnmatcher-nomer-ott.tsv | cut -f1-4 > names-gnmatcher-none.tsv`
+**Unmatched names**:
+```bash
+cat names-nomer-ott.tsv | grep NONE | wc -l
+457221
+```
+
+**Timing**:
+```
+real	199m3,494s
+user	79m59,802s
+sys	2m53,609s
+```
+
+## 4.6) Fungorum (indexfungorum)
+
+```bash
+cat names-gnfinder-3.tsv | nomer append indexfungorum -p nomer.properties > names-nomer-indexfungorum.tsv
+```
+
+**Matched names**:
+```bash
+cat names-nomer-indexfungorum.tsv | grep -v NONE | wc -l
+107503
+cat names-nomer-indexfungorum.tsv | grep -v NONE | cut -f6 | sort | uniq | wc -l
+46841
+```
+
+**Unmatched names**:
+```bash
+cat names-nomer-indexfungorum.tsv | grep NONE | wc -l
+805181
+```
+
+**Timing**:
+```
+real	1m38,728s
+user	1m13,730s
+sys	0m12,989s
+```
+
+## 4.7) DiscoverLife
+
+```bash
+cat names-gnfinder-3.tsv | nomer append discoverlife -p nomer.properties > names-nomer-discoverlife.tsv
+```
+
+**Matched names**:
+```bash
+cat names-nomer-discoverlife.tsv | grep -v NONE | wc -l
+4915
+cat names-nomer-discoverlife.tsv | grep -v NONE | cut -f6 | sort | uniq | wc -l
+3737
+```
+
+**Unmatched names**:
+```bash
+cat names-nomer-discoverlife.tsv | grep NONE | wc -l
+899300
+```
+
+**Timing**:
+```
+real	1m14,029s
+user	1m1,340s
+sys	0m10,630s
+```
+
+
+## 4.8) Summary
+
+Summary of results of matchers sorted by number of unique names matched (#Uniq. names matched):
+
+| Matcher | #Uniq. names matched | #Matched | #Unmatched |
+|---------|----------------------|------------|
+| GBIF | 189872 | 746447 | 392481 |
+| OTT | 170961 | 2028580 | 457221 |
+| CoL |  162688 | 545108 | 428019 |
+| NCBI | 133986 | 425748 |485989 |
+| ITIS | 76890 | 347508 | 567829 |
+| Index Fungorum | 46841 | 107503 | 805181 |
+| DiscoverLife | 3737 | 4915 | 899300 |
+
+
+## 4.9) Merging results
+
+### Merging names
+
+In order to produce a more complete list of recognized/valid names, the results of the taxonomic catalogues are merge into a *names index*.
+
+Producing a list of unmatched names:
+`cat names-gnfinder-3.tsv | nomer append gbif -p nomer.properties | grep NONE | cut -f1-3 | nomer append col -p nomer.properties |  cut -f1-3 | nomer append itis -p nomer.properties | grep NONE | cut -f1-3 | nomer append ncbi -p nomer.properties |  grep NONE | cut -f1-3 | nomer append indexfungorum -p nomer.properties | grep NONE | cut -f1-3 | nomer append discoverlife -p nomer.properties | grep NONE | cut -f1-3 | nomer append ott -p nomer.properties | grep NONE > names-none.tsv`
+
+Producing a list of matched names:
+`cat names-gnfinder-3.tsv | nomer append gbif -p nomer.properties | grep -v NONE | nomer append col -p nomer.properties |  grep -v NONE  | nomer append itis -p nomer.properties | grep -v NONE  | nomer append ncbi -p nomer.properties | grep -v NONE  | nomer append indexfungorum -p nomer.properties | grep -v NONE | nomer append discoverlife -p nomer.properties | grep -v NONE | nomer append ott -p nomer.properties | grep -v NONE > names-index.tsv`
+
+
+**Total number of names in the index**: 790,104
+**Total number of unique names in the index**: 213,589
+
+
+### The Unmatched names
+
+Examples of unmatched names:
+`cat names-none.tsv | shuf | head`
+
+```tsv
+Seremoa serrulata	Seremoa serrulata	Seremoa serrulata
+Dominant species: Larrea divaricata subsp. tridentata	Dominant species Larrea divaricata subsp. tridentata	Larrea divaricata subsp. tridentata
+Lithosper	Lithosper	Lithosper
+Eriogonium fasciculatum.	Eriogonium fasciculatum.	Eriogonium fasciculatum
+Influenza A virus (A/chicken/Guangdong/Y367/2012(H9))	Influenza A virus AchickenGuangdongYH	Influenza A virus AchickenGuangdongYH
+Microtus oeconomus unalascensis	Microtus oeconomus unalascensis	Microtus oeconomus unalascensis
+Mykosyrinx cissi (DC.) G.Becker	Mykosyrinx cissi DC. G.Becker	Mykosyrinx cissi
+5477 and 5479) collected at this location.	And  collected at this location.	And  collected at this location.
+Diospyros virginica	Diospyros virginica	Diospyros virginica
+Influenza A virus (A/swine/Italy/30574/2005(H3N2))	Influenza A virus AswineItalyHN	Influenza A virus AswineItalyHN
+```
+
+Some of the unmatched names are misspelled (e.g: *Mandeville brachysiphon* ---> *Mandevilla brachysiphon*, *Seremoa serrulata* ---> *Serenoa serrulata*) or the genus is abbreviated (e.g: *U. americana*).
+
+**Note:** `nomer append` may return more than one result per input names, and so, the total number of matched names varies between matchers. But the number of non-matched names is a good comparison between the completeness of each catalog, as well as, the number of unique names.
+
+**Total number of unmached names**: 352,451
+```bash
+cat names-none.tsv | wc -l
+352451
+```
 
 **Total number of names with abbreviated genus**: 18,907
 ```bash
-cat names-gnmatcher-none.tsv | cut -f4 | egrep "[A-Z]\. [a-zA-Z]+" | wc -l
-18907
+cat names-none.tsv | cut -f3 | egrep "[A-Z]\. [a-zA-Z]+" | wc -l
+16476
 ```
 
-**Total number of unmatched names excluding names with abbreviated genus**: 33,485
+**Total number of unmatched names excluding names with abbreviated genus**: 335,975
 ```bash
-cat names-gnmatcher-none.tsv | cut -f4 | egrep -v "[A-Z]\. [a-zA-Z]+" | wc -l
-33485
+cat names-none.tsv | cut -f3 | egrep -v "[A-Z]\. [a-zA-Z]+" | wc -l
+335975
 ```
 
-**Total number of unmatched names only with genus information**: 4,540
+**Total number of unmatched names contain only on word (e.g with genus only)**: 40,096
 ```bash
-cat names-gnmatcher-none.tsv | cut -f4 | egrep "^[a-zA-Z]+$" | wc -l
-4540
+cat names-none.tsv | cut -f3 | egrep "^[a-zA-Z]{3,}$" | wc -l
+40,096
 ```
 
-### Additional catalogs 
 
-####  Index Fungorum
-
-`cat names-gnmatcher-none.tsv | nomer append indexfungorum -p nomer.properties > names-gnmatcher-nomer-indexfungorum.tsv`
-
-**Total number of matched names**: 1,036
-```bash
-grep -v NONE names-gnmatcher-nomer-indexfungorum.tsv | wc -l
-1036
-```
-
-**Total number of unmatched names**: 51,367
-```bash
-grep NONE names-gnmatcher-nomer-indexfungorum.tsv | wc -l
-51367
-```
-#### Discover Life
-
-`grep NONE names-gnmatcher-nomer-indexfungorum.tsv | cut -f1-4 | | nomer append discoverlife -p nomer.properties > names-gnmatcher-nomer-dl.tsv`
-
-**Total number of matched names**: 226
-```bash
-grep -v NONE names-gnmatcher-nomer-dl.tsv | wc -l
-226
-```
-
-**Total number of unmatched names**: 51,142
-```bash
-grep NONE names-gnmatcher-nomer-dl.tsv | wc -l
-51142
-```
-
-### Global Names (online)
+## Global Names (online)
 
 `grep NONE names-gnmatcher-nomer-dl.tsv | cut -f1-4 | nomer append globalnames -p nomer.properties > names-gnmatcher-nomer-gn.tsv`
 
-**Total number of matched names**: 1,009,088
+**Total number names**: 352,451
 ```bash
-grep -v NONE names-gnmatcher-nomer-gn.tsv | wc -l
-1009088
+cat names-none.tsv | wc -l
+352451
 ```
 
-**Total number of unmatched names**: 33,005
+**Total number of matched names**: 865,798
 ```bash
-grep NONE names-gnmatcher-nomer-gn.tsv | wc -l
-33005
+cat names-nomer-globalnames.tsv | grep -v NONE | wc -l
+865798
+```
+
+**Total number of unique matched names**: 50,239
+```bash
+cat names-nomer-globalnames.tsv | grep -v NONE | cut -f6 | sort | uniq | wc -l
+50239
+```
+
+**Total number of unmatched names**: 1,322,766
+```bash
+cat names-nomer-globalnames.tsv | grep NONE | wc -l
+1322766
 ```
 
 **Number of matches per catalog**:
 ```bash
-cat names-gnmatcher-nomer-gn.tsv | cut -f6 | egrep -o "[a-zA-Z]+" | sort | uniq -c | sort -nr
-  29435 GBIF
-  19808 IRMNG
-  14767 OTT
-  11349 ITIS
-  11094 NCBI
-   6349 WORMS
-   5863 TAXON
-   5863 INAT
-   1879 IF
-    340 SpecCode
-    340 FBC
-    214 SLB
-    126 FB
+cat names-nomer-globalnames.tsv | cut -f6 | egrep -o "[a-zA-Z]+" | sort | uniq -c | sort -nr
+ 201809 GBIF
+ 162852 OTT
+ 123953 IRMNG
+ 109938 NCBI
+  88235 IF
+  82035 ITIS
+  53097 WORMS
+  43424 TAXON
+  43424 INAT
+    455 SpecCode
+    455 FBC
+    331 SLB
+    124 FB
 ```
 
-## 5.2) Merging results
 
-#### Merging index 
+### Merging offline and online names indecies
 
-In order to produce a more complete list of recognized/valid names, the results of the taxonomic catalogues are merge into a *names index*.
-The *index* was produced by merging matched names after `GNMatcher` execution.
+`cat names-nomer-globalnames names-index.tsv > names-index.all.tsv`
 
+#### Offiline index
+
+**Total number of unique names**: 473,712
 ```bash
-grep -h -v NONE names-gnmatcher-nomer-gbif.tsv names-gnmatcher-nomer-col.tsv names-gnmatcher-nomer-itis.tsv names-gnmatcher-nomer-ott.tsv names-gnmatcher-nomer-ncbi.tsv names-gnmatcher-nomer-dl.tsv names-gnmatcher-nomer-indexfungorum.tsv | cut -f1,2,4-13 > names-index-gnmatcher.tsv
+cat names-gnfinder-3.tsv | cut -f3 | sort | uniq | wc -l
+473712
 ```
 
-Merging the two names index together:
-- `names-index.tsv`: before using `GNMatcher`
-- `names-index-gnmatcher.tsv`: after using `GNMatcher` on names not included in `names-index.tsv`
+**Total number of matched names**: 238238
+```bash
+cat names-index.tsv | cut -f6 | sort | uniq | wc -l
+238238
+```
 
-`grep -h -v -e "^$" names-index-gnmatcher.tsv names-index.tsv > names-index-all.tsv`
+**Total number of unmatched names**: 235,474
 
-**Total number of names in the index**: 1,410,743
 
-#### Removing duplicates
+#### Online index
+
+**Total number of unique names**: 230,754
+```bash
+cat names-none.tsv | cut -f3 | sort | uniq | wc -l
+230754
+```
+
+**Total number of matched names**: 50,239
+```bash
+cat names-nomer-globalnames.tsv | grep -v NONE | cut -f6 | sort | uniq | wc -l
+50239
+```
+
+**Total number of unmatched names**: 180,515
+
+
+#### Offline + Online index
+
+**Total number of unique names**: 473,712
+```bash
+cat names-gnfinder-3.tsv | cut -f3 | sort | uniq | wc -l
+473712
+```
+
+**Total number of matched names**: 255,290
+```bash
+cat names-index-all.tsv | cut -f6 | sort | uniq | wc -l
+255290
+```
+
+**Total number of unmatched names**: 218,422
+
+
+### Removing duplicates
 
 The command `nomer append` may return multiple matches per input with the it matches more than one name in a taxonomy. So, we removed the duplicate using the original names as key:
 
@@ -428,8 +505,17 @@ The command `nomer append` may return multiple matches per input with the it mat
 cat names-index-all.tsv | awk -F"\t" 'BEGIN{OFS="\t"}{gsub(/[",]|^\.|\.$/,"",$1);print}' | sed 's/^[ \t]*//' | sed 's/[ \t]+\t/\t/' | sed -r 's/([^\t]+\s)/\L\1/' | sort -t$'\t' -u -k1,1 --parallel=`nproc` > names-index-uniq.tsv
 ```
 
-**Total number of unique names in the index**: 843,609 (~45%)
-**Total number of unique original names**: 1,864,829
+**Total number of unique names in the index**: 575,862
+```bash
+cat names-index-all.tsv | wc -l
+557862
+
+```
+**Total number of unique original names**: 842,155
+```bash
+cat names-gnfinder-3.tsv | cut -f1 | sort | uniq | wc -l
+842155
+```
 
 # 6) Mapping matched names to `sourceTaxon` and `targetTaxon` columns of interactions records
 
@@ -443,7 +529,7 @@ The `translate-names` matcher uses a [CSV mapping file](https://github.com/globa
 Since we want to include the all the columns in the `names-index-uniq.tsv` file (valid names, paths, ranks, taxon ids, etc.) the **New name** column was created by concatenate all the columns using a dummy separator (`#`). It will simplify the execution of `nomer` and splitting the concatenated values into actual columns (`\t`).
 
 Replace first tab (`\t`) by comma:
-`cat names-index-uniq.tsv | cut -f1,5-12 | sed 's/\t/,/' | sed 's/\t/#/g' > names-translate.csv`
+`cat names-index-uniq.tsv | cut -f1,5-12 | sed 's/\t/,/' | sed 's/\t/#/g' > taxon-name-mapping.csv`
 
 Change `nomer` configuration:
 ```properties
@@ -493,5 +579,3 @@ Split field delimited by `#` into columns delimited by `\t`:
 cat interactions-translate.tsv.bz2 | bunzip2 | sed 's/#/\t/g' | bzip2 -c > /tmp/interactions-translate.tsv.bz2
 mv /tmp/interactions-translate.tsv.bz2 interactions-translate.tsv.bz2
 ```
-
-
