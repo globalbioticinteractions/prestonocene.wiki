@@ -6,33 +6,103 @@
 
 Property | Value |
 --- | --- |
-#CPU's | ~`16`~`8` |
-RAM | ~`30G`~`8G` |
-OS | `Ubuntu 20.04 LTS` |
-STORAGE | ~`0.5T`(SSD)~`1.5T`(HD) |
-Elton version | ~`0.10.13`~`0.12.4` |
-Preston version | ~`0.2.5`~`0.3.6` |
-Nomer version | ~`0.1.27`~`0.2.11` |
+#CPU's | `80` |
+RAM | ~`60G` |
+OS | `Ubuntu 20.04.05 LTS (focal)` |
+STORAGE | `96T`(HD) |
+Java (jre) | `openjdk 1.8.0_342` | 
+Elton version | `0.12.4` |
+Preston version | `0.4.5` |
+Nomer version | `0.2.13` |
 
 
-## Steps to reproduce
+## Setting up environment
 
-The results presented here can be reproduced by the following steps:
+- Install Java JRE:
+`sudo apt install openjdk-8-jre`
 
-- Clone the repository [https://github.com/zedomel/globi-dwca-index](https://github.com/zedomel/globi-dwca-index):
+- Clone the repository [https://github.com/zedomel/globi-dwca-index](https://github.com/zedomel/globi-dwca-index) which contains the main script:
+`git clone https://github.com/zedomel/globi-dwca-index`
+
+- Download and install [`preston`](https://github.com/bio-guoda/preston):
+```bash
+sudo sh -c '(curl -L https://github.com/bio-guoda/preston/releases/download/0.4.5/preston.jar) > /usr/local/bin/preston && chmod +x /usr/local/bin/preston && preston config-manpage' && preston version
 ```
-git clone https://github.com/zedomel/globi-dwca-index
-```
-- Download and install [`preston`](https://github.com/bio-guoda/preston)
-- Download and install [`elton`](https://github.com/globalbioticinteractions/elton)
-- Execute `preston-dwca-interactons.sh` script (optionally the `OUTPUT_DIR` can be specified):
-```
-bash preston-dwca-interactons.sh <output_dir>
+
+- Download and install [`elton`](https://github.com/globalbioticinteractions/elton):
+```bash
+sudo sh -c '(echo "#!/usr/bin/env sh" && curl -L https://github.com/globalbioticinteractions/elton/releases/download/0.12.4/elton.jar) > /usr/local/bin/elton && chmod +x /usr/local/bin/elton' && elton version
 ```
 
-The script will use the latest version of the **biodiversity dataset graph** at [https://deeplinker.bio](https://deeplinker.bio). 
+- Download and install [`nomer`](https://github.com/globalbioticinteractions/nomer):
+```bash
+sudo sh -c '(curl -L https://github.com/globalbioticinteractions/nomer/releases/download/0.3.0/nomer.jar) > /usr/local/bin/nomer && chmod +x /usr/local/bin/nomer && nomer install-manpage && nomer clean && nomer version'
+```
 
+## Methods
+
+### Processing DwC-Archives with `preston` and `elton`
+
+
+- Execute the `preston-dwca-interactons.sh` script passing the absolute path (full path) of `preston` *cache directory* (data-dir, e.g biodata):
+```
+bash preston-dwca-interactons.sh /path/to/preston/data-dir --remote
+```
+
+The `--remote` flag will instruct the script to a remote `preston` cache as data directory at [https://deeplinker.bio](https://deeplinker.bio). 
+
+Remove the `--remote` flag to use the local copy of `preston` biodiversity dataset graph located at the provided *cache directory*.
+
+The script outputs the hashed version of the biodiversity dataset being used to search for DwC-Archives:
 **QUERY_HASH**/**PROVENANCE HASH**: `hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03`
+
+The script will download from the remote dataset graph all DwC-A found if `--remote` flag is set, or it will use the local copy in the *cache directory*. **Note: if you do not have a local copy of the dataset graph you need to run the script for the first time using the `--remote` flag.** The subsequent executions of the script without the `--remote` flag will use the local copy (already filtered with only datasets formatted as DwC-Archives). 
+For all the DwC-A found, `elton` is used to extract the biotic interactions in the dataset.
+
+Since we did not know at the first time all the **interaction types** in the dataset, we executed the script two times. The first execution was to obtain a list of all **unsupported interaction type**'s found by `elton`. The completed list of all **unsupported interaction types** can be found [here](). Then we create mapping between te unsupported interaction types to term in the [Relations Ontology, RO]() (recognized by `elton`). The [`interaction_types_mapping.csv`]() was used in the second execution of the script, since `elton` will use that file for mapping the previous **unsupported interaction types** to the mapped term in RO.
+
+The script produces to files as output:
+- `interactions.tsv`: contain all biotic interaction found by `elton`
+- `reviews.txt`: the review report generate by `elton` (log file)
+
+The list of **unsupported interaction types** was created as follow:
+```bash
+cat reviews.txt | grep "unsupported interaction type | cut -f6 | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr
+```
+
+### Resolving and normalizing taxonomic names using `nomer`
+
+`Nomer` can be used several taxonomic names sources (catalogues) for matching names. The matchers can be divided in *online* and *offline* matchers. Online matchers try to match names against online catalogues API's (e.g. GlobalNames, GBIF API), while offline matchers use a dump file (first download from a source) of a catalogue (e.g. GBIF Backbone dump).
+
+We use only offline matchers, since it simplifies the process to reproduce the results presented here, and these matchers are much faster compared to online matchers.
+
+All the offline matchers available in `nomer` was used to resolve and normalize taxonomic names. We executed `nomer` for all offline matchers passing the `sourceTaxonName` and `targetTaxoName` of all interactions in `interactions.tsv` file. It allows us to compare the completeness of each catalogue. However, the final dataset contained all interactions with names (source and target) resolved by `nomer` was produced by executing `nomer` sequentially with the output of a previous execution as input of the next execution. Before every next execution we filtered out the interactions with both `sourceTaxonName` and `targetTaxonName` resolved and used as input only those interactions records with unmatched names. The order of matchers used was:  GBIF->CoL->ITIS->NCBI->OTT->Fungorum->XXXX.
+
+The `sourceTaxonName` and `targetTaxonName` was matched separated (`nomer` can handle only one input name at time):
+```bash
+cat interactions.tsv | nomer append gbif -p nomer-source-name.properties > interactions-gbif.tsv
+cat interactions.tsv | nomer append col -p nomer-source-name.properties > interactions-col.tsv
+cat interactions.tsv | nomer append itis -p nomer-source-name.properties > interactions-itis.tsv
+cat interactions.tsv | nomer append ncbi -p nomer-source-name.properties > interactions-ncbi.tsv
+
+cat interactions.tsv | nomer append gbif -p nomer-source-name.properties | tee interactions-source-taxon.tsv |\
+grep NONE | cut -f1-X | nomer append col -p nomer-source-name.properties | tee -a interactions-source-taxon.tsv|\
+grep NONE | cut -f1-X | nomer append itis -p nomer-source-name.properties | tee -a interactions-source-taxon.tsv
+
+
+cat interactions-source-taxon.tsv | nomer append gbif -p nomer--name.properties | tee interactions-target-taxon.tsv |\
+grep NONE | cut -f1-X | nomer append col -p nomer-target-name.properties | tee -a interactions-target-taxon.tsv|\
+grep NONE | cut -f1-X | nomer append itis -p nomer-target-name.properties | tee -a interactions-target-taxon.tsv
+
+cat interactions-target-taxon.tsv | grep -v NONE > interactions-taxon.tsv
+```
+
+ `sourceTaxonName` and `targetTaxonName` columns in the `interactions.tsv` file:
+
+
+
+
+### 
 
 ## Results
 
