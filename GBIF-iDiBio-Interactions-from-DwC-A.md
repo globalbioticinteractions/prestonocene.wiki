@@ -46,24 +46,24 @@ sudo sh -c '(curl -L https://github.com/globalbioticinteractions/nomer/releases/
 
 - Execute the `preston-dwca-interactons.sh` script passing the absolute path (full path) of `preston` *cache directory* (data-dir, e.g biodata):
 ```
-bash preston-dwca-interactons.sh /path/to/preston/data-dir --remote
+bash preston-dwca-interactons.sh -c /path/to/preston/data-dir -r
 ```
 
-The `--remote` flag will instruct the script to a remote `preston` cache as data directory at [https://deeplinker.bio](https://deeplinker.bio). 
+The `-r` flag (`remote`) will instruct the script to use a remote `preston` cache as data directory at [https://deeplinker.bio](https://deeplinker.bio). 
 
-Remove the `--remote` flag to use the local copy of `preston` biodiversity dataset graph located at the provided *cache directory*.
+Remove the `-r` flag to use the local copy of `preston` biodiversity dataset graph located at the provided *cache directory*.
 
 The script outputs the hashed version of the biodiversity dataset being used to search for DwC-Archives:
 **QUERY_HASH**/**PROVENANCE HASH**: `hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03`
 
-The script will download from the remote dataset graph all DwC-A found if `--remote` flag is set, or it will use the local copy in the *cache directory*. **Note: if you do not have a local copy of the dataset graph you need to run the script for the first time using the `--remote` flag.** The subsequent executions of the script without the `--remote` flag will use the local copy (already filtered with only datasets formatted as DwC-Archives). 
+The script will download from the remote dataset graph all DwC-A found if `-r` flag is set, or it will use the local copy in the *cache directory*. **Note: if you do not have a local copy of the dataset graph you need to run the script for the first time using the `-r` flag.** The subsequent executions of the script without the `-r` flag will use the local copy (already filtered with only datasets formatted as DwC-Archives). 
 For all the DwC-A found, `elton` is used to extract the biotic interactions in the dataset.
 
-Since we did not know at the first time all the **interaction types** in the dataset, we executed the script two times. The first execution was to obtain a list of all **unsupported interaction type**'s found by `elton`. The completed list of all **unsupported interaction types** can be found [here](). Then we create mapping between te unsupported interaction types to term in the [Relations Ontology, RO]() (recognized by `elton`). The [`interaction_types_mapping.csv`]() was used in the second execution of the script, since `elton` will use that file for mapping the previous **unsupported interaction types** to the mapped term in RO.
+Since we did not know at the first time all the **interaction types** in the dataset, we executed the script two times. The first execution was to obtain a list of all **unsupported interaction type**'s found by `elton`. The completed list of all **unsupported interaction types** can be found [here](). Then we create a mapping between the unsupported interaction types to terms in the [Relations Ontology, RO](https://oborel.github.io) (recognized by `elton`). The [`interaction_types_mapping.csv`]() was used in the second execution of the script, since `elton` will use that file for mapping the previous **unsupported interaction types** to the mapped terms in RO.
 
-The script produces to files as output:
+The script produces two files as output:
 - `interactions.tsv`: contain all biotic interaction found by `elton`
-- `reviews.txt`: the review report generate by `elton` (log file)
+- `reviews.txt`: the review report generate by `elton` (logging)
 
 The list of **unsupported interaction types** was created as follow:
 ```bash
