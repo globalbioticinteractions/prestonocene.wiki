@@ -72,6 +72,13 @@ cat reviews.txt | grep "unsupported interaction type | cut -f6 | sed "s+.*\[++g"
 
 ### Resolving and normalizing taxonomic names using `nomer`
 
+Before using `nomer` to resolve taxonomic names in the interaction records we produced a list of all taxon names in the interaction records. We removed special characters in the names (non-ascii characters), as well as, whitespaces at the beginning and ending of the names. We also converted uppercase name (e.g. `ZIZANIOPSIS MILIACEA`) to capitalized names, since `gnfinder` used to identify taxon names in the interactions records is sensitivie to upper and lower case strings.
+
+```bash
+cat interactions.tsv | cut --output-delimiter=$'\n' -f8,27 | sort | uniq > names.tsv
+cat names.tsv | sed 's/[^a-zA-Z[:space:]\.-]//g' | sed 's/^[[:space:]]+//g' | sed 's/[[:space:]]+$//g'| 's/^\([A-Z]\+[[:space:]]*[A-Z]*\)$/\L\1/g' | sed -e 's/\b\(.*\)/\u\1/g' | paste names.tsv - > names-cleaned.tsv
+```
+
 `Nomer` can be used several taxonomic names sources (catalogues) for matching names. The matchers can be divided in *online* and *offline* matchers. Online matchers try to match names against online catalogues API's (e.g. GlobalNames, GBIF API), while offline matchers use a dump file (first download from a source) of a catalogue (e.g. GBIF Backbone dump).
 
 We use only offline matchers, since it simplifies the process to reproduce the results presented here, and these matchers are much faster compared to online matchers.
