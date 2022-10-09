@@ -33,6 +33,7 @@ sudo sh -c '(echo "#!/usr/bin/env sh" && curl -L https://github.com/globalbiotic
 - Download and install [`nomer`](https://github.com/globalbioticinteractions/nomer):
 ```bash
 sudo sh -c '(curl -L https://github.com/globalbioticinteractions/nomer/releases/download/0.3.0/nomer.jar) > /usr/local/bin/nomer && chmod +x /usr/local/bin/nomer && nomer install-manpage && nomer clean && nomer version'
+```
 
 # TOC
 
