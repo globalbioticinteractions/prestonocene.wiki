@@ -31,7 +31,7 @@ The `-r` flag (`remote`) will instruct the script to use a remote `preston` cach
 Remove the `-r` flag to use the local copy of `preston` biodiversity dataset graph located at the provided *cache directory*.
 
 The script outputs the hashed version of the biodiversity dataset being used to search for DwC-Archives:
-**QUERY_HASH**/**PROVENANCE HASH**: `hash://sha256/15edbac974fb77347e07cda76358f7f662dd800bfc5b3e476fc66ecdc6203d03`
+**QUERY_HASH**/**PROVENANCE HASH**: `hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f`
 
 The script will download from the remote dataset graph all DwC-A found if `-r` flag is set, or it will use the local copy in the *cache directory*. **Note: if you do not have a local copy of the dataset graph you need to run the script for the first time using the `-r` flag.** The subsequent executions of the script without the `-r` flag will use the local copy (already filtered with only datasets formatted as DwC-Archives). 
 For all the DwC-A found, `elton` is used to extract the biotic interactions in the dataset.
@@ -49,7 +49,7 @@ cat reviews.txt | grep "unsupported interaction type | cut -f6 | sed "s+.*\[++g"
 
 ### Results
 
--**QUERY HASH:**`hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f`
+- **QUERY HASH:**`hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f`
 
 - **Number of DwC-A:** 65,565
 ```bash
@@ -57,173 +57,96 @@ cat dwca-versions.txt | wc -l
 66565
 ```
 
-- **Number of records scanned:**
+- **Number of records scanned:** 669,521,504
 ```bash
 cat reviews.txt.bz2 | bunzip2 | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]+" | awk 'BEGIN {sum=0} {for (i = 1; i <= NF; i++) sum+=$i} END {print sum}'
-713640623
+669521504
 ```
 
-- **Number of *potential* interactions found:** 1,070,102
+- **Number of *potential* interactions found:** 10,701,102
 ```bash
 cat interactions.tsv.bz2 | bunzip2 | wc -l
 10701102
 ```
+***Potential* interactions**: are the records which `elton` was able to identify a `sourceTaxonName`, `targetTaxonName` and the `interactionTypeName`. However, the names found are not necessary taxon names or valid taxon names.
 
-- **Number of records with unsupported interaction types**:
+
+- **Number of records with unsupported interaction types**: 4,205,090
 ```bash
 cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | wc -l
+4205090
 ```
 
 - **Top 20 unsupported interaction types**:
+`cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr | head -20 
 ```tsv
 
-```
-
-### Summary 
-
-Number of datasets (DwC-A) | 58,504 |
----| --- |
-Number of Records scanned | **713,640,623** |
-Number of potential interactions* | **108,781,392** |
-Number of recognized interactions** | **9,235,859** |
-
-* *Total of potential interactions*: includes all DwC-A records which has **non-empty** values for any term indexed by `elton`. 
- 
-** *Total of recognized interactions*: includes all DwC-A records which has **valid** values for any term indexed by `elton`. A record is valid if it contains a recognized **interaction type** (see [interaction types mappings](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv) for a list of recognized interaction types) and non-empty names for the `sourceTaxon` and `targetTaxon` (even if it is not a valid taxon name).
-
-#### Unsupported *interaction types*
-
-Top 20 *unsupported interaction types*:
-
-`cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr | head -20`
-```
- 520486 Common lichens
- 357858 Lichens Collected
- 266439 Common Lichens
- 199963 Elemental analysis material
- 198111 Other lichens
- 159600 Locality String
- 106134 Elemental Analysis Material
- 104822 Herbarium collection
-  87458 Other associated plants include
-  85244 original label stored with this specimen
-  81926 Host part
-  80667 Collected from
-  69118 uplands
-  62475 moss over rock. Common Lichens
-  59382 and Xylorhiza tortifolia. Annuals
-  50920 Rozeira & Fontes 1950 (=Holco mollis-Betuletum celtibericae (Romero 1993
-  45563 large Woodwardia fimbriata at small spring. Other vascular plants associated with the creek bottom or chaparral slopes include
-  45080 Brickellia coulteri.  On east slope
-  44100 Rusavskia elegans. Bark/wood/twigs
-  43680 and Ivesia santolinoides. Wet meadow areas had
 ```
 
 A complete list of *unsupported interaction types* and the mapping to Relations Ontology can be found at [Interaction Types Mapping](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv).
 
-\* *The unsupported interaction types can be mapped to **supported types** (types in Relation Ontology) and then providing a `interaction_types_mappings.csv` to `elton`.*
 
-#### Examples of *recognized interactions*:
+#### Summary 
 
-
-`cat interactions.tsv.bz2 | bunzip2 | head -n5`:
-
-```tsv
-argumentTypeId	sourceOccurrenceId	sourceCatalogNumber	sourceCollectionCode	sourceCollectionId	sourceInstitutionCode	sourceTaxonId	sourceTaxonName	sourceTaxonRank	sourceTaxonPathIds	sourceTaxonPath	sourceTaxonPathNames	sourceBodyPartId	sourceBodyPartName	sourceLifeStageId	sourceLifeStageName	sourceSexId	sourceSexName	interactionTypeId	interactionTypeName	targetOccurrenceId	targetCatalogNumber	targetCollectionCode	targetCollectionId	targetInstitutionCode	targetTaxonId	targetTaxonName	targetTaxonRank	targetTaxonPathIds	targetTaxonPath	targetTaxonPathNames	targetBodyPartId	targetBodyPartName	targetLifeStageId	targetLifeStageName	targetSexId	targetSexName	basisOfRecordId	basisOfRecordName	http://rs.tdwg.org/dwc/terms/eventDate	decimalLatitude	decimalLongitude	localityId	localityName	referenceDoireferenceUrl	referenceCitation	namespace	citation	archiveURI	lastSeenAt	contentHash	eltonVersion
-https://en.wiktionary.org/wiki/support			USON	b0f40a47-060e-44e0-a38b-2d9af2293648	UNISON		Amoreuxia palmatifida			Plantae | Magnoliophyta | Malvales | Bixaceae | Amoreuxia | Amoreuxia palmatifida	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Bursera fagaroides												PreservedSpecimen	2004-09-04T00:00:00Z	28.9849	-110.952		Cerro Agua Lurca		https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	local	Salim, J.A.; Poelen, J.; Seltmann, K. GBIF/iDiBio Interaction records	file:///dados1/jose/./		0.12.4
-https://en.wiktionary.org/wiki/support			USON	b0f40a47-060e-44e0-a38b-2d9af2293648	UNISON		Amoreuxia palmatifida			Plantae | Magnoliophyta | Malvales | Bixaceae | Amoreuxia | Amoreuxia palmatifida	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Stenocereus thurberi												PreservedSpecimen	2004-09-04T00:00:00Z	28.9849	-110.952		Cerro Agua Lurca		https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	local	Salim, J.A.; Poelen, J.; Seltmann, K. GBIF/iDiBio Interaction records	file:///dados1/jose/./		0.12.4
-https://en.wiktionary.org/wiki/support			USON	b0f40a47-060e-44e0-a38b-2d9af2293648	UNISON		Amoreuxia palmatifida			Plantae | Magnoliophyta | Malvales | Bixaceae | Amoreuxia | Amoreuxia palmatifida	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Lycium berlandieri												PreservedSpecimen	2004-09-04T00:00:00Z	28.9849	-110.952		Cerro Agua Lurca		https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	local	Salim, J.A.; Poelen, J.; Seltmann, K. GBIF/iDiBio Interaction records	file:///dados1/jose/./		0.12.4
-https://en.wiktionary.org/wiki/support			USON	b0f40a47-060e-44e0-a38b-2d9af2293648	UNISON		Amoreuxia palmatifida			Plantae | Magnoliophyta | Malvales | Bixaceae | Amoreuxia | Amoreuxia palmatifida	kingdom | phylum | order | family | genus | species							http://purl.obolibrary.org/obo/RO_0002437	interactsWith							Acacia willardiana												PreservedSpecimen	2004-09-04T00:00:00Z	28.9849	-110.952		Cerro Agua Lurca		https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468https://herbanwmex.net/portal/collections/individual/index.php?occid=4925468	local	Salim, J.A.; Poelen, J.; Seltmann, K. GBIF/iDiBio Interaction records	file:///dados1/jose/./		0.12.4
-```
-
-## DwC Terms and Interactions
+Number of datasets (DwC-A) | 65,565 |
+---| --- |
+Number of Records scanned | **713,640,623** |
+Number of potential interactions** | **10,701,102** |
+Number of records with unsupported interaction types | 4,205,090 |
+ 
+#### DwC Terms and Interactions
 
 The are many different ways to document **biological interactions** using DwC. `elton` is capable to recognize many of them, but considering the flexibility of DwC standard it may be unpractical to handle all the possibilities. Thus, biological interactions could be documented in many different ways not recognized by `elton`, specially when expressed in *natural language* using terms such `occurrenceRemarks`.
 
-### Total number of records with *potential interactions*
-
 The total number of records with *potential interactions* per DwC term/class is show bellow (it list only terms/classes indexed by `elton`).
 
-`cat reviews.txt.bz2 | bunzip2 | grep resourceType | cut -f15 | jq -r '.context.resourceTypes'  | cut -d "|" -f1 | sed 's/^ *//g' | sort | uniq -c | sort -nr`
-
+cat reviews.txt.bz2 | bunzip2 | grep "biotic interaction found" |  cut -f15 | jq -r '.context.resourceTypes' | sort | uniq -c | sort -nr
 ```
-6350347 http://rs.tdwg.org/dwc/terms/associatedTaxa 
-1492374 http://rs.tdwg.org/dwc/terms/ResourceRelationship
- 271383 http://rs.tdwg.org/dwc/terms/associatedOccurrences 
-  92858 http://rs.tdwg.org/dwc/terms/occurrenceRemarks 
-  87934 http://rs.tdwg.org/dwc/terms/ResourceRelationship 
-   4091 http://rs.gbif.org/terms/1.0/Reference
-   1151 http://rs.tdwg.org/dwc/terms/Taxon
-     14 http://rs.tdwg.org/dwc/terms/dynamicProperties 
-      1 http://rs.tdwg.org/dwc/terms/Occurrence
-```
-
-### Total number of records with *recognized interactions*
-
-The total number of records with *recognized interactions* (ie. **valid interactions**) per DwC term/class is show bellow (it list only terms/classes indexed by `elton`).
-
-`cat reviews.txt.bz2 | bunzip2 | grep "biotic interaction found" |  cut -f15 | jq -r '.context.resourceTypes' | sort | uniq -c | sort -nr`
-
-
-```
-4905348 http://rs.tdwg.org/dwc/terms/associatedTaxa | http://rs.tdwg.org/dwc/terms/Occurrence
-  92856 http://rs.tdwg.org/dwc/terms/occurrenceRemarks | http://rs.tdwg.org/dwc/terms/Occurrence
-  77464 http://rs.tdwg.org/dwc/terms/associatedOccurrences | http://rs.tdwg.org/dwc/terms/Occurrence
-   4399 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Occurrence
+9692684 http://rs.tdwg.org/dwc/terms/associatedTaxa | http://rs.tdwg.org/dwc/terms/Occurrence
+ 342788 http://rs.tdwg.org/dwc/terms/Occurrence | http://purl.org/NET/aec/associatedTaxa
+ 253895 http://rs.tdwg.org/dwc/terms/habitat | http://rs.tdwg.org/dwc/terms/Occurrence
+ 156144 http://rs.tdwg.org/dwc/terms/associatedOccurrences | http://rs.tdwg.org/dwc/terms/Occurrence
+ 154925 http://rs.tdwg.org/dwc/terms/dynamicProperties | http://rs.tdwg.org/dwc/terms/Occurrence
+  58356 http://rs.tdwg.org/dwc/terms/occurrenceRemarks | http://rs.tdwg.org/dwc/terms/Occurrence
+  36734 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Occurrence
+   4074 http://rs.gbif.org/terms/1.0/Reference
     677 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Taxon
-     63 http://rs.gbif.org/terms/1.0/Reference
-     14 http://rs.tdwg.org/dwc/terms/dynamicProperties | http://rs.tdwg.org/dwc/terms/Occurrence
+    373 http://rs.tdwg.org/dwc/terms/Taxon
      12 null
-      4 http://rs.tdwg.org/dwc/terms/Taxon
 ```
 
+#### Interaction Types
 
-### Total number of records for *unsupported interaction types*
+- **Interaction types of records with *potential interactions***
 
-`cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | cut -f15 | jq -r '.context.resourceTypes' | sort | uniq -c | sort -nr`
-
-```
-948553 http://rs.tdwg.org/dwc/terms/associatedTaxa | http://rs.tdwg.org/dwc/terms/Occurrence
- 497233 http://rs.tdwg.org/dwc/terms/ResourceRelationship
-  41282 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Occurrence
-  11279 http://rs.tdwg.org/dwc/terms/associatedOccurrences | http://rs.tdwg.org/dwc/terms/Occurrence
-   4028 http://rs.gbif.org/terms/1.0/Reference
-   1144 http://rs.tdwg.org/dwc/terms/Taxon
-    288 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Taxon
-     26 null
-```
-
-## Interaction Types
-
-### Interaction types of records with *potential interactions*
-
-The *potential interactions* records contains many expressions for **interaction type** not recognized by `elton` or not valid interactions. The list of all "interaction types" (valid and invalid) can be found at [List of All Interaction Types](https://github.com/globalbioticinteractions/prestonocene/blob/1d77e164b34de0d077846ec09fc4da02acb2edc8/all_interaction_types.tsv).
-
-### Interaction types of records with *recognized interactions*
+The *potential interactions* records contains only **interaction types** recognized by `elton`. However, the `sourceTaxonName` and `targetTaxonName` may not be valid taxon names. 
 
 `cat interactions.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr`
 
 ```
-80265666 interactsWith
-18935528 coOccursWith
-1232742 hasHost
- 795893 adjacentTo
- 130612 hostOf
-  32614 symbiontOf
-  17225 hasParasite
-  12665 parasiteOf
-   7125 visitsFlowersOf
-   6144 createsHabitatFor
-   4377 ectoparasiteOf
-   3416 epiphyteOf
-   1726 preysOn
-    251 eats
-     61 hyperparasiteOf
-     42 visits
-     38 eatenBy
-     36 visitedBy
+7759046 interactsWith
+1300907 coOccursWith
+ 710848 hasHost
+ 601609 epiphyteOf
+ 143361 hostOf
+  52058 killedBy
+  50584 parasiteOf
+  36706 ectoparasiteOf
+  16008 symbiontOf
+  13775 visitsFlowersOf
+   9288 hasParasite
+   3072 createsHabitatFor
+   2146 mutualistOf
+    442 preyedUponBy
+    437 preysOn
+    349 eats
+    236 visits
+     96 eatenBy
+     31 parasitoidOf
+     30 pathogenOf
      30 acquiresNutrientsFrom
-     17 pathogenOf
-     15 preyedUponBy
-     15 parasitoidOf
+     18 visitedBy
+     16 hyperparasiteOf
+      8 pollinatedBy
+      1 pollinates
 ```
