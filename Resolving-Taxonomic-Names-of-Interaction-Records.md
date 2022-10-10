@@ -1,17 +1,17 @@
-## Resolving and normalizing taxonomic names using `nomer`
+# Resolving and normalizing taxonomic names using `nomer`
 
-### Methods
+## Methods
 
-#### Cleaning up taxon names
+### Cleaning up taxon names
 
-Before using `nomer` to resolve taxonomic names in the interaction records we produced a list of all taxon names in the interaction records. We removed special characters in the names (non-ascii characters), as well as, whitespaces at the beginning and ending of the names. We also converted uppercase name (e.g. `ZIZANIOPSIS MILIACEA`) to capitalized names, since `gnfinder` used to identify taxon names in the interactions records is sensitive to upper and lower case strings.
+Before using `nomer` to resolve taxonomic names in the interaction records we produced a list of all taxon names in the interaction records. We removed special characters in the names (non-alphabetic characters), as well as, white-spaces at the beginning and ending of the names. We also converted uppercase name (e.g. `ZIZANIOPSIS MILIACEA`) to capitalized names, since `gnfinder` used to identify taxon names in the interactions records is sensitive to upper and lower case strings.
 
 ```bash
 cat interactions.tsv | cut --output-delimiter=$'\n' -f8,27 | sort | uniq > names.tsv
 cat names.tsv | sed 's/[^a-zA-Z[:space:]\.-]//g' | sed 's/^[[:space:]]+//g' | sed 's/[[:space:]]+$//g'| 's/^\([A-Z]\+[[:space:]]*[A-Z]*\)$/\L\1/g' | sed -e 's/\b\(.*\)/\u\1/g' | paste names.tsv - > names-cleaned.tsv
 ```
 
-#### Finding taxon names in strings
+### Finding taxon names in strings
 
 Many names in the `names-cleaned.tsv` file contain additional text besides the taxonomic name (e.g. *And Bouteloua curtipendula with scattered Juniperus deppeana*) or contains taxon names with non identified epithet (e.g. *And Botrychium sp*). Those names return no match when using `nomer`, since it use a exact name matching. In order to extract only the taxonomic names from these names we used [`gnfinder`](https://github.com/gnames/gnfinder). The `gnfinder` tool is very fast finder of scientific names, which uses dictionary and NLP approaches to find scientific names in texts. It can also verifies the scientific names found against several taxonomic catalogues (online). Here, we use the offline approach and we used `gnfinder` only to find scientific names without verification, since we used `nomer` to verify and resolve scientific names.
 
@@ -48,13 +48,13 @@ After running the script above we replaced the `NONE` flag (names not found by `
 ./gnfinder.sh names-cleaned.tsv > names-gnfinder.tsv
 ```
 
-#### Resolving taxon names using `nomer`
+### Resolving taxon names using `nomer`
 
 `Nomer` can be used several taxonomic names sources (catalogues) for matching names. The matchers can be divided in *online* and *offline* matchers. Online matchers try to match names against online catalogues API's (e.g. GlobalNames, GBIF API), while offline matchers use a dump file (first download from a source) of a catalogue (e.g. GBIF Backbone dump).
 
 We use only offline matchers, since it simplifies the process to reproduce the results presented here, and these matchers are much faster compared to online matchers.
 
-All the offline matchers available in `nomer` was used to resolve and normalize taxonomic names. The dataset contained all interactions with names (source and target) resolved by `nomer` was produced by executing `nomer` sequentially with the output of a previous execution as input of the next execution. Before every execution we filtered out the taxonomic names resolved and used as input only those records with unmatched names. The order of matchers used was:  GBIF->CoL->ITIS->NCBI->World Flora Online->IndexFungorum.
+The dataset contained all interactions with names (source and target) resolved by `nomer` was produced by executing `nomer` sequentially using the output of a previous execution as input of the next execution. Before every execution we filtered out the taxonomic names resolved and used as input only those records with unmatched names. The order of matchers used was:  GBIF->CoL->ITIS->NCBI->World Flora Online->IndexFungorum.
 
 Resolving names using each offline matcher individually:
 ```bash
@@ -98,21 +98,6 @@ The command `nomer append` can produce multiple results for a single input name,
 cat names-index.tsv | sort -t$'\t' -k1,1 -u > names-index.uniq.tsv
 ```
 
-### Results
-
-**Initial number of names:** 1,113,666
-```bash
-cat names.tsv | wc -l
-1113666
-```
-**Number of names matched by `gnfinder`:
-```bash
-cat names-gnfinder.tsv | wc -l
-
-**Number of matches in `names-index.tsv`:** 812,625
-**Number of unique matches in `names-index-uniq.tsv`:
-**Number of unmatched names:**
-
 In all `nomer` execution above we used the `nomer.properties` as follow:
 ```properties
 nomer.append.schema.output=[{"column":0,"type":"externalId"},{"column": 1,"type":"name"},{"column": 2,"type":"rank"},{"column": 3,"type":"commonNames"},{"column": 4,"type":"path"},{"column": 5,"type":"pathIds"},{"column": 6,"type":"pathNames"},{"column": 7,"type":"externalUrl"},{"column": 8,"type":"thumbnailUrl"}]
@@ -150,12 +135,11 @@ nomer.term.map.url=https://zenodo.org/record/6394935/files/taxonMap.tsv.gz
 nomer.wfo.classification.url=zip:http://104.198.143.165/files/WFO_Backbone/_WFOCompleteBackbone/WFO_Backbone.zip!/classification.txt
 ```
 
-## Mapping resolved taxon names to interaction records
+### Mapping resolved taxon names to interaction records
 
-### Methods
-
-The mapping of taxon names resolved by `nomer` (`names-index.tsv`) were mapped to the interaction records (`sourceTaxoName` and `targetTaxonName`) using the `globi` matcher provided by `nomer` with a custom `taxonMap` and `taxonCache` data. 
-First we generate the `taxonMap.tsv.gz` file where the `providedTaxonName` is the original names as it appers in the `interactions.tsv` file (also first column in `names-index-uniq.tsv`) and `resolvedTaxonId` and `resolvedTaxonName` are the taxon identifier and name, respectively, as they are found by any of the previous matchers:
+The mapping of taxon names resolved by `nomer` (`names-index-uniq.tsv`) were mapped to the interaction records (`sourceTaxonName` and `targetTaxonName`) using the `globi` matcher provided by `nomer` with a custom `taxonMap` and `taxonCache` data.
+ 
+First we generate the `taxonMap.tsv.gz` file where the `providedTaxonName` is the original names as it appears in the `interactions.tsv` file (also first column in `names-index-uniq.tsv`) and `resolvedTaxonId` and `resolvedTaxonName` are the taxon identifier and name, respectively, as they are found by any of the previous matchers:
 
 ```bash
 echo -e "providedTaxonId\tprovidedTaxonName\tresolvedTaxonId\tresolvedTaxonName" > taxonMap.tsv
@@ -170,7 +154,7 @@ cat names-index-uniq.tsv |  cut -f5-13 >> taxonCache.tsv
 gzip taxonCache.tsv.gz
 ```
 
-The `taxonCache.tsv.gz` and `taxonMap.tsv.gz` was used with `globi` matcher by changing the `nomer.properties` as follow:
+The `taxonCache.tsv.gz` and `taxonMap.tsv.gz` was used with `globi` matcher by editing the `nomer.properties` as follow:
 ```properties
 ...
 nomer.term.cache.url=file:///taxonCache.tsv.gz
@@ -190,6 +174,46 @@ cat interactions.tsv.bz2 | bunzip | nomer append globi -p nomer.properties > int
 cat interactions-source-taxon.tsv | bunzip | nomer append globi -p nomer.properties > interactions-taxon.tsv
 ```
 
-the `translate-names` which *translates incoming names using a two column csv file specified by property [nomer.taxon.name.correction.url]*. 
-Using the first and third  `index-names.tsv`
+## Results
+
+### Summary
+
+**Initial number of names:** 1,113,666
+```bash
+cat names.tsv | wc -l
+1113666
+```
+
+**Number of names matched by `gnfinder`: 659,456
+```bash
+cat names-gnfinder.tsv | wc -l
+659456
+```
+
+**Number of matches in `names-index.tsv`:** 812,625
+```bash
+cat names-index.tsv | wc -l
+812625
+```
+**Number of unique matches in `names-index-uniq.tsv`: 499,788
+```bash
+cat names-index-uniq.tsv | wc -l
+499788
+```
+
+**Number of unmatched names:**
+```bash
+cat 
+
+### Matches by different Catalogues
+
+- **GBIF**:
+- **Catalogue of Life (CoL)**:
+- **Integrated Taxonomic Information System (ITIS)**:
+- **National Center for Biotechnology Information (NBCI)**:
+- **World Floral Online (WFO)**:
+- **Index Fungorum**:
+
+
+
 
