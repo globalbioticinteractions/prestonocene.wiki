@@ -1,7 +1,5 @@
 # Searching for Interactions in GBIF/iDigBio Darwin Core Archives
 
-- [Taxonomic report](https://github.com/globalbioticinteractions/prestonocene/wiki/Taxonomic-Analysis-of-Interaction-Records)
-
 ## System specification
 
 Property | Value |
@@ -15,34 +13,13 @@ Elton version | `0.12.4` |
 Preston version | `0.4.5` |
 Nomer version | `0.2.13` |
 
-
 ## Setting up environment
 
-- Install Java JRE:
-`sudo apt install openjdk-8-jre`
+Instructions at: [Home](/globalbioticinteractions/prestonocene/wiki)
 
-- Clone the repository [https://github.com/zedomel/globi-dwca-index](https://github.com/zedomel/globi-dwca-index) which contains the main script:
-`git clone https://github.com/zedomel/globi-dwca-index`
+## Processing DwC-Archives with `preston` and `elton`
 
-- Download and install [`preston`](https://github.com/bio-guoda/preston):
-```bash
-sudo sh -c '(curl -L https://github.com/bio-guoda/preston/releases/download/0.4.5/preston.jar) > /usr/local/bin/preston && chmod +x /usr/local/bin/preston && preston config-manpage' && preston version
-```
-
-- Download and install [`elton`](https://github.com/globalbioticinteractions/elton):
-```bash
-sudo sh -c '(echo "#!/usr/bin/env sh" && curl -L https://github.com/globalbioticinteractions/elton/releases/download/0.12.4/elton.jar) > /usr/local/bin/elton && chmod +x /usr/local/bin/elton' && elton version
-```
-
-- Download and install [`nomer`](https://github.com/globalbioticinteractions/nomer):
-```bash
-sudo sh -c '(curl -L https://github.com/globalbioticinteractions/nomer/releases/download/0.3.0/nomer.jar) > /usr/local/bin/nomer && chmod +x /usr/local/bin/nomer && nomer install-manpage && nomer clean && nomer version'
-```
-
-## Methods
-
-### Processing DwC-Archives with `preston` and `elton`
-
+### Methods
 
 - Execute the `preston-dwca-interactons.sh` script passing the absolute path (full path) of `preston` *cache directory* (data-dir, e.g biodata):
 ```
@@ -63,168 +40,43 @@ Since we did not know at the first time all the **interaction types** in the dat
 
 The script produces two files as output:
 - `interactions.tsv`: contain all biotic interaction found by `elton`
-- `reviews.txt`: the review report generate by `elton` (logging)
+- `reviews.txt`: the review report generate by `elton`
 
 The list of **unsupported interaction types** was created as follow:
 ```bash
 cat reviews.txt | grep "unsupported interaction type | cut -f6 | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr
 ```
 
-### Resolving and normalizing taxonomic names using `nomer`
+### Results
 
-#### Cleaning up taxon names
+-**QUERY HASH:**`hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f`
 
-Before using `nomer` to resolve taxonomic names in the interaction records we produced a list of all taxon names in the interaction records. We removed special characters in the names (non-ascii characters), as well as, whitespaces at the beginning and ending of the names. We also converted uppercase name (e.g. `ZIZANIOPSIS MILIACEA`) to capitalized names, since `gnfinder` used to identify taxon names in the interactions records is sensitive to upper and lower case strings.
-
+- **Number of DwC-A:** 65,565
 ```bash
-cat interactions.tsv | cut --output-delimiter=$'\n' -f8,27 | sort | uniq > names.tsv
-cat names.tsv | sed 's/[^a-zA-Z[:space:]\.-]//g' | sed 's/^[[:space:]]+//g' | sed 's/[[:space:]]+$//g'| 's/^\([A-Z]\+[[:space:]]*[A-Z]*\)$/\L\1/g' | sed -e 's/\b\(.*\)/\u\1/g' | paste names.tsv - > names-cleaned.tsv
+cat dwca-versions.txt | wc -l
+66565
 ```
 
-#### Finding taxon names in strings
-
-Many names in the `names-cleaned.tsv` file contain additional text besides the taxonomic name (e.g. *And Bouteloua curtipendula with scattered Juniperus deppeana*) or contains taxon names with non identified epithet (e.g. *And Botrychium sp*). Those names return no match when using `nomer`, since it use a exact name matching. In order to extract only the taxonomic names from these names we used [`gnfinder`](https://github.com/gnames/gnfinder). The `gnfinder` tool is very fast finder of scientific names, which uses dictionary and NLP approaches to find scientific names in texts. It can also verifies the scientific names found against several taxonomic catalogues (online). Here, we use the offline approach and we used `gnfinder` only to find scientific names without verification, since we used `nomer` to verify and resolve scientific names.
-
-Using the `names-cleaned.tsv` file as input of the script shown bellow, we generated a list of names with additional column: the name found by `gnfinder` (third column in the output). 
-
-The script bellow process each line of the input file in parallel passing the second column of `names-cleaned.tsv` file as input (cleaned name) to a `gnfinder` API (started at the `localhost:8080`). The `gnfinder` may produces multiple output for a single input name if more than one scientific name is found in the input name. In this case, we replicate the first and second columns of the input file and add the name found by `gnfinder` in the third column. When `gnfinder` did not find a scientific name we append the string `NONE` to the third column.
-
+- **Number of records scanned:**
 ```bash
-#!/bin/bash
-
-findname() {
-        IFS=$'\n'
-        line="$1"
-        INPUT=$(echo $line | cut -f2)
-        NAMES=( $(echo $INPUT | xargs -I NAME -n 1  curl -s -X POST "http://localhost:8080/api/v1/find" -H  "accept: application/json" -H  "Content-Type: application/json" -d '{"text":"NAME"}' | jq -r 'try .names[].name catch ""') )
-
-        SOURCE=( ${NAMES[@]:-"NONE"} )
-        for s in "${SOURCE[@]}"
-        do
-                echo -e "$line\t$s"
-        done
-}
-
-# Starting gnfinder API
-./gnfinder -l eng -U -p 8080 &> /dev/null
-
-# Finding names in parallel
-export -f findname
-cat "$@" | parallel -j`nproc` -k findname
-```
-
-After running the script above we replaced the `NONE` flag (names not found by `gnfinder`) with the name in the second column of the input file and then used `nomer` to resolve the names in the third column of `names-gnfinder.tsv` file.
-```bash
-./gnfinder.sh names-cleaned.tsv > names-gnfinder.tsv
-```
-
-#### Resolving taxon names using `nomer`
-
-`Nomer` can be used several taxonomic names sources (catalogues) for matching names. The matchers can be divided in *online* and *offline* matchers. Online matchers try to match names against online catalogues API's (e.g. GlobalNames, GBIF API), while offline matchers use a dump file (first download from a source) of a catalogue (e.g. GBIF Backbone dump).
-
-We use only offline matchers, since it simplifies the process to reproduce the results presented here, and these matchers are much faster compared to online matchers.
-
-All the offline matchers available in `nomer` was used to resolve and normalize taxonomic names. We executed `nomer` for all offline matchers passing the list of scientific names produced in the previous step (`names-gnfinder.tsv`). It allows us to compare the completeness of each catalogue. However, the final dataset contained all interactions with names (source and target) resolved by `nomer` was produced by executing `nomer` sequentially with the output of a previous execution as input of the next execution. Before every execution we filtered out the taxonomic names resolved and used as input only those records with unmatched names. The order of matchers used was:  GBIF->CoL->ITIS->NCBI->OTT->DiscoverLife->World Flora Online->IndexFungorum->BatNames->Plazi.
-
-Resolving names using each offline matcher individually:
-```bash
-cat names-gnfinder.tsv | nomer append gbif -p nomer.properties > names-gbif.tsv
-cat names-gnfinder.tsv | nomer append col -p nomer.properties > names-col.tsv
-cat names-gnfinder.tsv | nomer append itis -p nomer.properties > names-itis.tsv
-cat names-gnfinder.tsv | nomer append ncbi -p nomer.properties > names-ncbi.tsv
-cat names-gnfinder.tsv | nomer append ott -p nomer.properties > names-ott.tsv
-cat names-gnfinder.tsv | nomer append discoverlife -p nomer.properties > names-dl.tsv
-cat names-gnfinder.tsv | nomer append wfo -p nomer.properties > names-wfo.tsv
-cat names-gnfinder.tsv | nomer append indexfungorum -p nomer.properties > names-indexfungorum.tsv
-cat names-gnfinder.tsv | nomer append batnames -p nomer.properties > names-batnames.tsv
-cat names-gnfinder.tsv | nomer append plazi -p nomer.properties > names-plazi.tsv
-```
-
-Sequentially resolving names using offline matchers:
-```bash
-cat names-gnfinder.tsv | nomer append gbif -p nomer.properties | tee names-nomer.tsv |\
-grep "NONE" | nomer append col -p nomer.properties | tee -a names-nomer.tsv |\ 
-grep "NONE" | nomer append itis -p nomer.properties | tee -a names-nomer.tsv |\ 
-grep "NONE" | nomer append ncbi -p nomer.properties | tee -a names-nomer.tsv |\  
-grep "NONE" | nomer append ott -p nomer.properties | tee -a names-nomer.tsv |\ 
-grep "NONE" | nomer append discoverlife -p nomer.properties | tee -a names-nomer.tsv |\ 
-grep "NONE" | nomer append wfo -p nomer.properties | tee -a names-nomer.tsv |\ 
-grep "NONE" | nomer append indexfungorum -p nomer.properties | tee -a names-nomer.tsv |\ 
-grep "NONE" | nomer append batnames -p nomer.properties | tee -a names-nomer.tsv |\ 
-grep "NONE" | nomer append plazi -p nomer.properties | tee -a names-nomer.tsv
-````
- Then we filtered out the names not matched by `nomer` from the `names-nomer.tsv` file producing an index of valid/resolved taxonomic names:
-```bash
-grep -v "NONE" names-nomer.tsv > names-index.tsv
-```
-
-The command `nomer append` can produce multiple results for a single input name and then all matches were stored in the `names-index.tsv`.
-
-In all `nomer` exuction above we used the `nomer.properties` as follow:
-```properties
-nomer.append.schema.output=[{"column":0,"type":"externalId"},{"column": 1,"type":"name"},{"column": 2,"type":"rank"},{"column": 3,"type":"commonNames"},{"column": 4,"type":"path"},{"column": 5,"type":"pathIds"},{"column": 6,"type":"pathNames"},{"column": 7,"type":"externalUrl"},{"column": 8,"type":"thumbnailUrl"}]
-nomer.cache.dir=
-nomer.col.name_usage.reverse_sorted=false
-nomer.col.name_usage.url=zip:https://download.catalogueoflife.org/col/latest_coldp.zip!/NameUsage.tsv
-nomer.doi.cache.url=
-nomer.doi.min.match.score=100
-nomer.eol.taxon=gz:https://zenodo.org/record/3834881/files/taxon.tab.gz!/taxon.tab
-nomer.gbif.ids=gz:https://zenodo.org/record/6707049/files/gbif-backbone-by-id.tsv.gz!/gbif-backbone-by-id.tsv
-nomer.gbif.names=gz:https://zenodo.org/record/6707049/files/gbif-backbone-by-name.tsv.gz!/gbif-backbone-by-name.tsv
-nomer.indexfungorum.export=https://uofi.box.com/shared/static/54l3b7h4q4pwqq4fgqvx42h3d328fl1c.csv
-nomer.itis.synonym_links=gz:https://zenodo.org/record/3833105/files/synonym_links.gz!/synonym_links
-nomer.itis.taxon_unit_types=gz:https://zenodo.org/record/3833105/files/taxon_unit_types.gz!/taxon_unit_types
-nomer.itis.taxonomic_units=gz:https://zenodo.org/record/3833105/files/taxonomic_units.gz!/taxonomic_units
-nomer.ncbi.merged=tar:gz:https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz!/taxdump.tar!/merged.dmp
-nomer.ncbi.names=tar:gz:https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz!/taxdump.tar!/names.dmp
-nomer.ncbi.nodes=tar:gz:https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz!/taxdump.tar!/nodes.dmp
-nomer.nodc.url=tar:gz:https://www.nodc.noaa.gov/cgi-bin/OAS/prd/download/50418.1.1.tar.gz!/50418.1.1.tar!/0050418/1.1/data/0-data/NODC_TaxonomicCode_V8_CD-ROM/TAXBRIEF.DAT
-nomer.ott.taxonomy=https://files.opentreeoflife.org/ott/ott3.3/ott3.3/taxonomy.tsv
-nomer.plazi.treatments.archive=https://github.com/plazi/treatments-rdf/archive/master.zip
-nomer.pmid2doi.cache.url=https://ftp.ncbi.nlm.nih.gov/pub/pmc/PMC-ids.csv.gz
-nomer.preston.dir=
-nomer.preston.remotes=https://zenodo.org/record/7065661/files
-nomer.preston.version=hash://sha256/f4e2b9806440d0605f60b81feb9782655291aac2d000c74e4e8fdeb937e29b1d
-nomer.schema.input=[{"column": 2,"type":"name"}]
-nomer.schema.output=[{"column":0,"type":"externalId"},{"column": 1,"type":"name"}]
-nomer.taxon.name.correction.url=https://github.com/globalbioticinteractions/globi-taxon-names/raw/main/taxon-name-mapping.csv
-nomer.taxon.name.stopword.url=https://github.com/globalbioticinteractions/globi-taxon-names/raw/main/non-taxon-words.txt
-nomer.taxon.rank.cache.url=
-nomer.taxon.rank.map.url=
-nomer.term.cache.url=https://zenodo.org/record/6394935/files/taxonCache.tsv.gz
-nomer.term.map.maxLinksPerTerm=125
-nomer.term.map.url=https://zenodo.org/record/6394935/files/taxonMap.tsv.gz
-nomer.wfo.classification.url=zip:http://104.198.143.165/files/WFO_Backbone/_WFOCompleteBackbone/WFO_Backbone.zip!/classification.txt
-```
-
-### Mapping resolved taxon names to interaction records
-
-The mapping of taxon names resolved by `nomer` (`names-index.tsv`) were mapped to the interaction records (`sourceTaxoName` and `targetTaxonName`) using a special matcher provided by `nomer`, the `translate-names` which *translates incoming names using a two column csv file specified by property [nomer.taxon.name.correction.url]*. 
-Using the first and third  `index-names.tsv`
-
-
-### 
-
-## Results
-
-### Number of Records scanned
-
-```
 cat reviews.txt.bz2 | bunzip2 | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]+" | awk 'BEGIN {sum=0} {for (i = 1; i <= NF; i++) sum+=$i} END {print sum}'
 713640623
 ```
 
-### Number of *potential* interactions
-
-```
-cat reviews.txt.bz2 | bunzip2 | grep context | wc -l
-108781392
-```
-
-### Number of recognized interactions
-```
+- **Number of *potential* interactions found:** 1,070,102
+```bash
 cat interactions.tsv.bz2 | bunzip2 | wc -l
-101446239
+10701102
+```
+
+- **Number of records with unsupported interaction types**:
+```bash
+cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | wc -l
+```
+
+- **Top 20 unsupported interaction types**:
+```tsv
+
 ```
 
 ### Summary 
