@@ -4,11 +4,11 @@
 
 ### Cleaning up taxon names
 
-Before using `nomer` to resolve taxonomic names in the interaction records we produced a list of all taxon names in the interaction records. We removed special characters in the names (non-alphabetic characters), as well as, white-spaces at the beginning and ending of the names. We also converted uppercase name (e.g. `ZIZANIOPSIS MILIACEA`) to capitalized names, since `gnfinder` used to identify taxon names in the interactions records is sensitive to upper and lower case strings.
+Before using `nomer` to resolve taxonomic names in the interaction records we produced a list of all taxon names in the interaction records. We removed special characters in the names (non-alphabetic characters), as well as, white-spaces at the beginning and ending of the names and fix (probably) some OCR errors (e.g. 0 instead of O). We also converted uppercase name (e.g. `ZIZANIOPSIS MILIACEA`) to capitalized names, since `gnfinder` used to identify taxon names in the interactions records is sensitive to upper and lower case strings.
 
 ```bash
 cat interactions.tsv | cut --output-delimiter=$'\n' -f8,27 | sort | uniq > names.tsv
-cat names.tsv | sed 's/[^a-zA-Z[:space:]\.-]//g' | sed 's/^[[:space:]]+//g' | sed 's/[[:space:]]+$//g'| 's/^\([A-Z]\+[[:space:]]*[A-Z]*\)$/\L\1/g' | sed -e 's/\b\(.*\)/\u\1/g' | paste names.tsv - > names-cleaned.tsv
+cat names.tsv | sed 's/^0\([a-zA-Z]*\)/O\1/g' | sed 's/[^a-zA-Z[:space:]\.-]//g' | sed 's/^[[:space:]]+//g' | sed 's/[[:space:]]+$//g'| sed 's/^\([A-Z\.]\+[[:space:]]*[A-Z]*\)$/\L\1/g' | sed -e 's/\b\(.*\)/\u\1/g' | paste names.tsv - > names-cleaned.tsv
 ```
 
 ### Finding taxon names in strings
@@ -47,6 +47,16 @@ After running the script above we replaced the `NONE` flag (names not found by `
 ```bash
 ./gnfinder.sh names-cleaned.tsv > names-gnfinder.tsv
 ```
+
+
+### Pre-processing names for `nomer`
+
+Extract binomials (genus + epithet) from names with infraspecific epithet:
+```bash
+cat names-gnfinder.csv | cut -f3 | awk '{if (NF>2) { print $1" "$2 } else { $0 }}' > binomials.tsv
+cat binomials.tsv >> names-gnfinder.tsv
+```
+
 
 ### Resolving taxon names using `nomer`
 
