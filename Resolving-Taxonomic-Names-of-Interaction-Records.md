@@ -187,6 +187,7 @@ cat interactions.tsv.bz2 | bunzip | nomer append globi -p nomer.properties > int
 **`targetTaxonName`:** `nomer.input.schema=[{"column": 26,"type":"name"}]`
 ```bash
 cat interactions-source-taxon.tsv | nomer append globi -p nomer.properties > interactions-taxon.tsv
+bzip2 interactions-taxon.tsv
 ```
 
 ## Results
@@ -211,7 +212,7 @@ cat names-index.tsv | wc -l
 876302
 ```
 
-**Number of unique matches in `names-index-uniq.tsv`: 592,384
+**Number of unique matches in `names-index-uniq.tsv`:** 592,384
 ```bash
 cat names-index-uniq.tsv | wc -l
 592384
@@ -239,6 +240,20 @@ where *<catalogue>* is one of the catalogues: `gbif`, `col`, `itis`, `ncbi`, `wf
 - **Index Fungorum**: 92,455
 - **Open Tree of Life (OTT)**: 486,188
 
+
+### Mapping names to interaction records
+
+- **Total number of interaction records:** 10,701,102
+```bash
+cat interactions.tsv.bz2 | bunzip | wc -l
+10701102
+```
+
+- **Number of interactions with valid `sourceTaxonName` and `targetTaxonName`:** 14,923,858
+```bash
+cat interactions-taxon.tsv.bz2 | bunzip | grep -v NONE | wc -l
+14923858
+```
 
 
 
