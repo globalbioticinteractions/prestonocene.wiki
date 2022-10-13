@@ -6,7 +6,7 @@
 
 **Counting interaction types**:
 ```bash
-cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f3 | sort | uniq -c | sort -nr
+cat interactions-taxon-valid.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr
 14135687 interactsWith
 2777821 coOccursWith
  931665 hasHost
@@ -69,14 +69,14 @@ cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f3 | sort | uniq -c | sort -nr
 
 - `sourceTaxon`:
 ```bash
-cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f14 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
-cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f12 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks > /tmp/paths.tsv
+cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f59 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
+cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f61 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks > /tmp/paths.tsv
 ```
 
 - `targetTaxon`:
 ```bash
-cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f22 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
-cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f20 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks >> /tmp/paths.tsv
+cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f69 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
+cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f71 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks >> /tmp/paths.tsv
 ```
 
 `head paths.tsv`
