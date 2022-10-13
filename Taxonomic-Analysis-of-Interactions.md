@@ -1,33 +1,67 @@
 # Summary Statistics
 
-## Filter interaction with both `sourceTaxa` and `targetTaxa` normalized:
-`cat interactions-translate.tsv.bz2 | bunzip2 | cut -f1-7,11,21 |  awk 'BEGIN{OFS=FS="\t"}{gsub("#","",$1); gsub("#","",$4); print}' | sed 's/#/\t/g' | awk -F$'\t' '{if (NF>=23) { print $0}}' | bzip2 -c > interactions-translate-norm.tsv.bz2`
-
-**Original number of interactions records**: 15,248,481
-`cat interactions-short.tsv.bz2 | bunzip2 | wc -l`
-
-**Number of interactions records after taxonomic normalization:** 7,947,822 (52%)
-`cat interactions-translate-norm.tsv.bz2 | bunzip2 | wc -l`
+- **Number of interactions with both `sourceTaxonName` and `targetTaxonName`:** 14,923,858
 
 ## Interaction Types
 
 **Counting interaction types**:
-`cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f3 | sort | uniq -c | sort -nr`
+```bash
+cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f3 | sort | uniq -c | sort -nr
+14135687 interactsWith
+2777821 coOccursWith
+ 931665 hasHost
+ 775177 epiphyteOf
+ 164802 hostOf
+  60453 killedBy
+  53613 parasiteOf
+  38246 ectoparasiteOf
+  24020 visitsFlowersOf
+  16017 symbiontOf
+  13639 hasParasite
+   3985 mutualistOf
+   3138 createsHabitatFor
+    444 preyedUponBy
+    437 preysOn
+    390 visits
+    389 eats
+    115 eatenBy
+     40 pathogenOf
+     38 acquiresNutrientsFrom
+     31 parasitoidOf
+     18 visitedBy
+     16 hyperparasiteOf
+      8 pollinatedBy
+      1 pollinates
+```
 
-|Interaction Type|Count|%|
-|----------------|-----|-|
-|interactsWith|6,959,537|87.5|
-|hasHost|551,458|7.0|
-|adjacentTo|431,129|5.4|
-|ectoparasiteOf|2,965|<<1|
-|hostOf|1,535|<<1|
-|hasParasite|596|<1|
-|parasiteOf|510|<1|
-|visitsFlowerOf|41|<<1|
-|hyperparasiteOf|29|<<1|
-|visits|12|<<1|
-|eats|8|<<1|
-|eatenBy|1|<<1|
+|Interaction Type|Count|
+|----------------|-----|
+|interactsWith|14,135,687|
+|coOccursWith|2,777,821|
+|hasHost|931,665|
+|epiphyteOf|775,177|
+|hostOf|164,802|
+|killedBy|60,453|
+|parasiteOf|53,613|
+|ectoparasiteOf|38,246|
+|visitsFlowersOf|24,020|
+|symbiontOf|16,017|
+|hasParasite|13,639|
+|mutualistOf|3,985|
+|createsHabitatFor|3,138|
+|preyedUponBy|444|
+|preysOn|437|
+|visits|390|
+|eats|389|
+|eatenBy|115|
+|pathogenOf|40|
+|acquiresNutrientsFrom|38|
+|parasitoidOf|31|
+|visitedBy|18|
+|hyperparasiteOf|16|
+|pollinatedBy|8|
+|pollinates|1|
+
 
 ## Interactions by taxonomic ranks
 
@@ -35,8 +69,8 @@
 
 - `sourceTaxon`:
 ```bash
-cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f14 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
-cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f12 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks > /tmp/paths.tsv
+cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f14 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
+cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f12 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks > /tmp/paths.tsv
 ```
 
 - `targetTaxon`:
