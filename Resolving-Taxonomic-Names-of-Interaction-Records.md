@@ -179,12 +179,12 @@ nomer.term.map.url=file:///taxonMap.tsv.gz
 
 Now `nomer` will use the provided mapping with `globi` matcher. We executed `nomer` twice with `globi` matcher, since we have two columns with taxon names in the `interactions.tsv` file (the `sourceTaxonName` and `targetTaxonName`). So we changed the option `nomer.schema.input` in the  `nomer.properties` in each execution:
 
-**`sourceTaxonName`: `nomer.input.schema=[{"column": 7,"type":"name"}]`
+**`sourceTaxonName`:** `nomer.input.schema=[{"column": 7,"type":"name"}]`
 ```bash
 cat interactions.tsv.bz2 | bunzip | nomer append globi -p nomer.properties > interactions-source-taxon.tsv
 ```
 
-**`targetTaxonName`: `nomer.input.schema=[{"column": 26,"type":"name"}]`
+**`targetTaxonName`:** `nomer.input.schema=[{"column": 26,"type":"name"}]`
 ```bash
 cat interactions-source-taxon.tsv | nomer append globi -p nomer.properties > interactions-taxon.tsv
 ```
