@@ -251,7 +251,7 @@ cat interactions.tsv.bz2 | bunzip | wc -l
 
 - **Number of interactions with valid `sourceTaxonName` and `targetTaxonName`:** 14,923,858
 ```bash
-cat interactions-taxon.tsv.bz2 | bunzip | grep -v NONE | wc -l
+cat interactions-taxon.tsv.bz2 | bunzip | egrep -v "\bNONE\b" | wc -l
 14923858
 ```
 
