@@ -64,7 +64,7 @@ cat binomials.tsv >> names-gnfinder.tsv
 
 We use only offline matchers, since it simplifies the process to reproduce the results presented here, and these matchers are much faster compared to online matchers.
 
-The dataset contained all interactions with names (source and target) resolved by `nomer` was produced by executing `nomer` sequentially using the output of a previous execution as input of the next execution. Before every execution we filtered out the taxonomic names resolved and used as input only those records with unmatched names. The order of matchers used was:  GBIF->CoL->ITIS->NCBI->World Flora Online->IndexFungorum.
+The dataset contained all interactions with names (source and target) resolved by `nomer` was produced by executing `nomer` sequentially using the output of a previous execution as input of the next execution. Before every execution we filtered out the taxonomic names resolved and used as input only those records with unmatched names. The order of matchers used was:  GBIF->CoL->ITIS->NCBI->World Flora Online->IndexFungorum->OTT.
 
 Resolving names using each offline matcher individually:
 ```bash
@@ -74,6 +74,7 @@ cat names-gnfinder.tsv | nomer append itis -p nomer.properties > names-itis.tsv
 cat names-gnfinder.tsv | nomer append ncbi -p nomer.properties > names-ncbi.tsv
 cat names-gnfinder.tsv | nomer append wfo -p nomer.properties > names-wfo.tsv
 cat names-gnfinder.tsv | nomer append indexfungorum -p nomer.properties > names-indexfungorum.tsv
+cat names-gnfinder.tsv | nomer append ott -p nomer.properties > names-ott.tsv
 ```
 
 Sequentially resolving names using offline matchers:
@@ -101,11 +102,15 @@ cat names-nomer.tsv | grep -v NONE >> names-index.tsv
 cat names-nomer-none.tsv | nomer append indexfungorum -p nomer.properties > names-nomer.tsv
 cat names-nomer.tsv | grep NONE | cut -f1-3 > names-nomer-none.tsv
 cat names-nomer.tsv | grep -v NONE >> names-index.tsv
+
+cat names-nomer-none.tsv | nomer append ott -p nomer.properties > names-nomer.tsv
+cat names-nomer.tsv | grep NONE | cut -f1-3 > names-nomer-none.tsv
+cat names-nomer.tsv | grep -v NONE >> names-index.tsv
 ````
 
 The command `nomer append` can produce multiple results for a single input name, but we maintained just the first match for each input name in the `names-index-uniq.tsv` file:
 ```bash
-cat names-index.tsv | sort -t$'\t' -k1,1 -u > names-index.uniq.tsv
+cat names-index.tsv | sort -t$'\t' -k1,3 -u > names-index.uniq.tsv
 ```
 
 In all `nomer` execution above we used the `nomer.properties` as follow:
@@ -181,7 +186,7 @@ cat interactions.tsv.bz2 | bunzip | nomer append globi -p nomer.properties > int
 
 **`targetTaxonName`: `nomer.input.schema=[{"column": 26,"type":"name"}]`
 ```bash
-cat interactions-source-taxon.tsv | bunzip | nomer append globi -p nomer.properties > interactions-taxon.tsv
+cat interactions-source-taxon.tsv | nomer append globi -p nomer.properties > interactions-taxon.tsv
 ```
 
 ## Results
@@ -194,35 +199,45 @@ cat names.tsv | wc -l
 1113666
 ```
 
-**Number of names matched by `gnfinder`: 659,456
+**Number of names matched by `gnfinder`: 709,878
 ```bash
 cat names-gnfinder.tsv | wc -l
-659456
+709878
 ```
 
-**Number of matches in `names-index.tsv`:** 812,625
+**Number of matches in `names-index.tsv`:** 876,302
 ```bash
 cat names-index.tsv | wc -l
-812625
-```
-**Number of unique matches in `names-index-uniq.tsv`: 499,788
-```bash
-cat names-index-uniq.tsv | wc -l
-499788
+876302
 ```
 
-**Number of unmatched names:**
+**Number of unique matches in `names-index-uniq.tsv`: 592,384
 ```bash
-cat 
+cat names-index-uniq.tsv | wc -l
+592384
+```
+
+**Number of unmatched names:** 113,829
+```bash
+cat names-nomer-none.tsv | wc -l
+113829
+```
 
 ### Matches by different Catalogues
 
-- **GBIF**:
-- **Catalogue of Life (CoL)**:
-- **Integrated Taxonomic Information System (ITIS)**:
-- **National Center for Biotechnology Information (NBCI)**:
-- **World Floral Online (WFO)**:
-- **Index Fungorum**:
+Count total number of matches for each catalogue:
+```bash
+cat names-<catalogue>.tsv | grep -v NONE | cut -f1,3 | sort | uniq | wc -l
+```
+where *<catalogue>* is one of the catalogues: `gbif`, `col`, `itis`, `ncbi`, `wfo`, `indxfungorum`, `ott`.
+
+- **GBIF**: 554,821
+- **Catalogue of Life (CoL)**: 521,266
+- **Integrated Taxonomic Information System (ITIS)**: 381,076
+- **National Center for Biotechnology Information (NBCI)**: 458,122
+- **World Floral Online (WFO)**: 314,113
+- **Index Fungorum**: 92,455
+- **Open Tree of Life (OTT)**: 486,188
 
 
 
