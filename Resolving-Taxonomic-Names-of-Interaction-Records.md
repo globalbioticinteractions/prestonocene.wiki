@@ -200,7 +200,7 @@ cat names.tsv | wc -l
 1113666
 ```
 
-**Number of names matched by `gnfinder`: 709,878
+**Number of names matched by `gnfinder`:** 709,878
 ```bash
 cat names-gnfinder.tsv | wc -l
 709878
