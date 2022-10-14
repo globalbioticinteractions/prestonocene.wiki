@@ -127,3 +127,28 @@ cat paths.tsv | egrep "\bkingdom\b" | sort | uniq -c | sort -nr
 |Archaea|681|<%1|
 |**TOTAL**|**28476517**|**100%**|
 
+
+```python
+from sys import argv
+import pandas as pd
+
+
+def getKingdom(df, ranks_col, paths_col, kingdom_col):
+    ranks = df[ranks_col].str.split(r'\s*\|\s*', expand=True)
+    paths = df[paths_col].str.split(r'\s*\|\s*', expand=True)
+
+    kingdoms = paths[ranks == 'kingdom']
+    kingdoms = kingdoms.bfill(axis=1).iloc[:,0]
+    kingdoms.name = kingdom_col
+
+    return kingdoms
+
+
+df = pd.read_csv(argv[1], sep='\t', header=None, names=[
+    'interactionType', 'sourceTaxonName', 'sourcePaths', 'sourceRanks',
+    'targetTaxonName', 'targetPaths',  'targetRanks'])
+
+df = df.join(getKingdom(df, 'sourceRanks', 'sourcePaths', 'sourceKingdom'))
+df = df.join(getKingdom(df, 'targetRanks', 'targetPaths', 'targetKingdom'))
+df.to_csv(argv[2], sep='\t', header=False, index=False)
+```
