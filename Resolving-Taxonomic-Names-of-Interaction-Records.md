@@ -158,7 +158,7 @@ First we generate the `taxonMap.tsv.gz` file where the `providedTaxonName` is th
 
 ```bash
 echo -e "providedTaxonId\tprovidedTaxonName\tresolvedTaxonId\tresolvedTaxonName" > taxonMap.tsv
-cat names-index-uniq.tsv | cut -f1,5,6 | awk -F$'\t' '{print "\t"$1"\t"$2"\t"$3}' >> taxonMap.tsv
+at names-index-uniq.tsv | sort -T ../tmp/ -k1,1 -k6,6 | awk -F$'\t' '!a[$1,$6]++' | cut -f1,5,6 | awk -F$'\t' '{print "\t"$1"\t"$2"\t"$3}' >> taxonMap.tsv
 gzip taxonMap.tsv
 ````
 
