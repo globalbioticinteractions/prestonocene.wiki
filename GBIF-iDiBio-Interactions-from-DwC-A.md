@@ -78,7 +78,7 @@ cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | wc -l
 ```
 
 - **Top 20 unsupported interaction types**:
-`cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr | head -20 
+`cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr | head -20`
 ```tsv
 
 ```
