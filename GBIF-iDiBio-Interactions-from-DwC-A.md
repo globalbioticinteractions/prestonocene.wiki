@@ -100,8 +100,8 @@ The are many different ways to document **biological interactions** using DwC. `
 
 The total number of records with *potential interactions* per DwC term/class is show bellow (it list only terms/classes indexed by `elton`).
 
+```bash
 cat reviews.txt.bz2 | bunzip2 | grep "biotic interaction found" |  cut -f15 | jq -r '.context.resourceTypes' | sort | uniq -c | sort -nr
-```
 9692684 http://rs.tdwg.org/dwc/terms/associatedTaxa | http://rs.tdwg.org/dwc/terms/Occurrence
  342788 http://rs.tdwg.org/dwc/terms/Occurrence | http://purl.org/NET/aec/associatedTaxa
  253895 http://rs.tdwg.org/dwc/terms/habitat | http://rs.tdwg.org/dwc/terms/Occurrence
