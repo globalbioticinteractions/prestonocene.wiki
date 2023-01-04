@@ -1,18 +1,5 @@
 # Searching for Interactions in GBIF/iDigBio Darwin Core Archives
 
-## System specification
-
-Property | Value |
---- | --- |
-#CPU's | `80` |
-RAM | ~`60G` |
-OS | `Ubuntu 20.04.05 LTS (focal)` |
-STORAGE | `96T`(HD) |
-Java (jre) | `openjdk 1.8.0_342` | 
-Elton version | `0.12.4` |
-Preston version | `0.4.5` |
-Nomer version | `0.2.13` |
-
 ## Setting up environment
 
 Instructions at: [Home](/globalbioticinteractions/prestonocene/wiki)
@@ -33,28 +20,32 @@ Remove the `-r` flag to use the local copy of `preston` biodiversity dataset gra
 The script outputs the hashed version of the biodiversity dataset being used to search for DwC-Archives:
 **QUERY_HASH**/**PROVENANCE HASH**: `hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f`
 
-The script will download from the remote dataset graph all DwC-A found if `-r` flag is set, or it will use the local copy in the *cache directory*. **Note: if you do not have a local copy of the dataset graph you need to run the script for the first time using the `-r` flag.** The subsequent executions of the script without the `-r` flag will use the local copy (already filtered with only datasets formatted as DwC-Archives). 
-For all the DwC-A found, `elton` is used to extract the biotic interactions in the dataset.
+The script will download from the remote dataset graph all DwC-A found if `-r` flag is set, or it will use the local copy in the *cache directory*. 
+**Note: if you do not have a local copy of the dataset graph you need to run the script for the first time using the `-r` flag.**
+The subsequent executions of the script without the `-r` flag will use the local copy (already filtered with only datasets formatted as DwC-Archives). 
 
-Since we did not know at the first time all the **interaction types** in the dataset, we executed the script two times. The first execution was to obtain a list of all **unsupported interaction type**'s found by `elton`. The completed list of all **unsupported interaction types** can be found [here](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv). Then we create a mapping between the unsupported interaction types to terms in the [Relations Ontology, RO](https://oborel.github.io) (recognized by `elton`). The [`interaction_types_mapping.csv`](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv) was used in the second execution of the script, since `elton` will use that file for mapping the previous **unsupported interaction types** to the mapped terms in RO.
+For all the DwC-A found, `elton` is used to create a local cache of biotic interactions. The `preston-dwca-interactions.sh` script executes:
+`elton updade -c $ELTON_CACHE_DIR --registry local $namespace` 
+where
+`$ELTON_CACHE_DIR` is the the location of `elton`s cache directory (`$CACHE_DIR/datasets`)
+`$namespace` is the SHA256 hash of the DwC-A processed by `elton` without the prefix `hash://sha256/` (e.g. `fffd20f4c830a929ea433bee44e582c751a7c1c829076d9cb5594357c1c59c97`)
 
-The script produces two files as output:
-- `interactions.tsv`: contain all biotic interaction found by `elton`
-- `reviews.txt`: the review report generate by `elton`
+Since we did not know at the first time all the **interaction types** in the dataset, we executed the script two times. The first execution was to obtain a list of all **unsupported interaction types** found by `elton` (using remote source). The completed list of all **unsupported interaction types** can be found [here](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv). Then we create a mapping between the unsupported interaction types to terms in the [Relations Ontology, RO](https://oborel.github.io) (recognized by `elton`). The [`interaction_types_mapping.csv`](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv) was used in the second execution of the script (using local copy, offline), since `elton` will use that file for mapping the previous **unsupported interaction types** to the mapped terms in RO.
 
 The list of **unsupported interaction types** was created as follow:
 ```bash
-cat reviews.txt | grep "unsupported interaction type | cut -f6 | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr
+elton interactions -c $ELTON_CACHE_DIR 
+elton review -c $ELTON_CACHE_DIR | grep "unsupported interaction type | cut -f6 | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr
 ```
 
 ### Results
 
 - **QUERY HASH:**`hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f`
 
-- **Number of DwC-A:** 65,565
+- **Number of DwC-A:** 65,557
 ```bash
 cat dwca-versions.txt | wc -l
-66565
+66557
 ```
 
 - **Number of records scanned:** 669,521,504
