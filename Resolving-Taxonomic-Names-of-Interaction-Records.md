@@ -6,8 +6,9 @@
 
 Before using `nomer` to resolve taxonomic names in the interaction records we produced a list of all taxon names in the interaction records. We removed special characters in the names (non-alphabetic characters), as well as, white-spaces at the beginning and ending of the names and fix (probably) some OCR errors (e.g. 0 instead of O). We also converted uppercase name (e.g. `ZIZANIOPSIS MILIACEA`) to capitalized names, since `gnfinder` used to identify taxon names in the interactions records is sensitive to upper and lower case strings.
 
-```bash
-elton names -c $ELTON_CACHE_DIR | cut --output-delimiter=$'\n' -f8,27 | sort | uniq > names.tsv
+```Makefile
+$(ELTON) names --cache-dir=$(ELTON_DATASET_DIR) | tail -n+2 | cut -f1-7 | gzip > $(BUILD_DIR)/globi-names.tsv.gz
+
 cat names.tsv | sed 's/^0\([a-zA-Z]*\)/O\1/g' | sed 's/[^a-zA-Z[:space:]\.-]//g' | sed 's/^[[:space:]]+//g' | sed 's/[[:space:]]+$//g'| sed 's/^\([A-Z\.]\+[[:space:]]*[A-Z]*\)$/\L\1/g' | sed -e 's/\b\(.*\)/\u\1/g' | paste names.tsv - > names-cleaned.tsv
 ```
 
