@@ -3,13 +3,13 @@
 Property | Value |
 --- | --- |
 #CPU's | `80` |
-RAM | ~`60G` |
+RAM | `1T` |
 OS | `Ubuntu 20.04.05 LTS (focal)` |
-STORAGE | `96T`(HD) |
+STORAGE | `500G`(SSD) |
 Java (jre) | `openjdk 1.8.0_342` | 
 Elton version | `0.12.4` |
 Preston version | `0.4.5` |
-Nomer version | `0.2.13` |
+Nomer version | `0.4.0` |
 
 
 # Setting up environment
@@ -32,7 +32,7 @@ sudo sh -c '(echo "#!/usr/bin/env sh" && curl -L https://github.com/globalbiotic
 
 - Download and install [`nomer`](https://github.com/globalbioticinteractions/nomer):
 ```bash
-sudo sh -c '(curl -L https://github.com/globalbioticinteractions/nomer/releases/download/0.3.0/nomer.jar) > /usr/local/bin/nomer && chmod +x /usr/local/bin/nomer && nomer install-manpage && nomer clean && nomer version'
+sudo sh -c '(curl -L https://github.com/globalbioticinteractions/nomer/releases/download/0.4.0/nomer.jar) > /usr/local/bin/nomer && chmod +x /usr/local/bin/nomer && nomer install-manpage && nomer clean && nomer version'
 ```
 
 # TOC
