@@ -39,4 +39,5 @@ sudo sh -c '(curl -L https://github.com/globalbioticinteractions/nomer/releases/
 
 - [GBIF iDiBio Interactions from DwC-A](https://github.com/globalbioticinteractions/prestonocene/wiki/GBIF-iDiBio-Interactions-from-DwC-A)
 - [Resolving Taxonomic Names of Interaction Records](https://github.com/globalbioticinteractions/prestonocene/wiki/Resolving-Taxonomic-Names-of-Interaction-Records)
+- [Creating a neo4j database with interaction records]()
 
