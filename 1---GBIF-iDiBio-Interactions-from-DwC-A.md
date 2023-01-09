@@ -48,8 +48,7 @@ elton reviews -c $ELTON_CACHE_DIR | grep "unsupported interaction type | cut -f6
 ```
 
 
-
-`elton` u [Relations Ontology, RO](https://oborel.github.io) is used by `elton` to map the interaction types found in the records to a 
+`elton` uses [Relations Ontology, RO](https://oborel.github.io) to map the interaction types found in the records to ontology terms.
 Since we did not know at the first time all the **interaction types** in the dataset. The first execution was to obtain a list of all **unsupported interaction types** found by `elton` (using remote source). The completed list of all **unsupported interaction types** can be found [here](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv). Then we create a mapping between the unsupported interaction types to terms in the [Relations Ontology, RO](https://oborel.github.io) (recognized by `elton`). The [`interaction_types_mapping.csv`](https://github.com/globalbioticinteractions/prestonocene/blob/main/interaction_types_mapping.csv) was used in the second execution of the script (using local copy, offline), since `elton` will use that file for mapping the previous **unsupported interaction types** to the mapped terms in RO.
 
 The list of **unsupported interaction types** was created as follow:
