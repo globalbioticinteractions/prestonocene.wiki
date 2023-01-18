@@ -14,7 +14,7 @@ cat names.tsv.gz | gunzip | wc -l
 1234579
 ```
 
-`cat names.tsv.gz | gunzip | head -n20``
+`cat names.tsv.gz | gunzip | head -n20`
 ```tsv
 	*^£L					local
 	£. microthecum					local
