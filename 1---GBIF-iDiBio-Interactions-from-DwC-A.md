@@ -57,14 +57,21 @@ elton interactions -c $ELTON_CACHE_DIR
 elton review -c $ELTON_CACHE_DIR | grep "unsupported interaction type | cut -f6 | sed "s+.*\[++g" | sed "s+\]++g" | sort | uniq -c | sort -nr
 ```
 
+### Listing interactions and reviews
+
+```bash
+elton interactions -c $ELTON_CACHE_DIR | gzip > interactions.tsv.gz
+elton review -c $ELTON_CACHE_DIR | gzip > reviews.tsv.gz
+```
+
 ### Results
 
 - **QUERY HASH:**`hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f`
 
-- **Number of DwC-A:** 65,557
+- **Number of DwC-A:** 65,565
 ```bash
 cat dwca-versions.txt | wc -l
-66557
+66565
 ```
 
 - **Number of records scanned:** 669,521,504
