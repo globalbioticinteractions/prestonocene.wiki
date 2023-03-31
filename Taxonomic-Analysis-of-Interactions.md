@@ -1,115 +1,111 @@
+# Summary
+
+- **Total number of interactions: 10,699,052**
+- **Total number of interactions with valid taxon names: 8,071,904**
+
+
 # Interaction Types
 
-**Counting interaction types**:
-```bash
-cat interactions.tsv.gz | gunzip | cut -f39 | sort | uniq -c | sort -nr
-7751661 interactsWith
-1302033 coOccursWith
- 854006 hasHost
- 601609 epiphyteOf
-  59902 parasiteOf
-  52220 kills
-  36706 ectoparasiteOf
-  17995 visitsFlowersOf
-  16008 symbiontOf
-   3072 createsHabitatFor
-   2146 mutualistOf
-    879 preysOn
-    445 eats
-    254 visits
-     31 parasitoidOf
-     30 providesNutrientsFor
-     30 pathogenOf
-     16 hyperparasiteOf
-      9 pollinates
+**Counting interaction types of all interactions**:
+```cypher
+MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpecimen:Specimen)-[r]->(targetSpecimen:Specimen)-[:CLASSIFIED_AS]->(targetTaxon:Taxon) WHERE r.inverted IS NULL WITH r RETURN type(r), count(r)
+``` 
+| ﻿type(r)               | total   |
+|------------------------|---------|
+| INTERACTS_WITH         | 7751661 |
+| CO_OCCURS_WITH         | 1302033 |
+| HAS_HOST               | 854006  |
+| EPIPHITE_OF            | 601609  |
+| PARASITE_OF            | 59902   |
+| KILLS                  | 52220   |
+| ECTOPARASITE_OF        | 36706   |
+| VISITS_FLOWERS_OF      | 17995   |
+| SYMBIONT_OF            | 16008   |
+| CREATES_HABITAT_FOR    | 3072    |
+| MUTUALIST_OF           | 2146    |
+| PREYS_UPON             | 879     |
+| ATE                    | 445     |
+| VISITS                 | 254     |
+| PARASITOID_OF          | 31      |
+| PROVIDES_NUTRIENTS_FOR | 30      |
+| PATHOGEN_OF            | 30      |
+| HYPERPARASITE_OF       | 16      |
+| POLLINATES             | 9       |
+
+**Counting interaction types of only interactions with valid taxonomic names (i.e. matched by nomer)**:
+```cypher
+MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpecimen:Specimen)-[r]->(targetSpecimen:Specimen)-[:CLASSIFIED_AS]->(targetTaxon:Taxon) WHERE r.inverted IS NULL and sourceTaxon.externalId is not null AND sourceTaxon.externalId <> 'no:match' and sourceTaxon.kingdomName is not null and targetTaxon.externalId is not null and targetTaxon.externalId <> 'no:match'  and targetTaxon.kingdomName is not null WITH r RETURN type(r), count(r) as total ORDER BY total desc
 ```
+
+| ﻿type(r)               | total   |
+|------------------------|---------|
+| INTERACTS_WITH         | 6293265 |
+| CO_OCCURS_WITH         | 1198271 |
+| HAS_HOST               | 493742  |
+| ECTOPARASITE_OF        | 35669   |
+| VISITS_FLOWERS_OF      | 17794   |
+| PARASITE_OF            | 11180   |
+| SYMBIONT_OF            | 8114    |
+| EPIPHITE_OF            | 5401    |
+| CREATES_HABITAT_FOR    | 2706    |
+| KILLS                  | 2288    |
+| MUTUALIST_OF           | 2138    |
+| PREYS_UPON             | 764     |
+| VISITS                 | 249     |
+| ATE                    | 215     |
+| PARASITOID_OF          | 31      |
+| PATHOGEN_OF            | 29      |
+| PROVIDES_NUTRIENTS_FOR | 25      |
+| HYPERPARASITE_OF       | 14      |
+| POLLINATES             | 9       |
+
 
 # Interactions by taxonomic ranks
 
-### Preparing files
+## Kingdom
 
-- `sourceTaxon`:
-```bash
-cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f59 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
-cat interactions-taxon.tsv.bz2 | bunzip2 | cut -f61 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks > /tmp/paths.tsv
+```cypher
+MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpecimen:Specimen)-[r]->(targetSpecimen:Specimen)-[:CLASSIFIED_AS]->(targetTaxon:Taxon) WHERE r.inverted IS NULL AND sourceTaxon.externalId IS NOT NULL AND sourceTaxon.externalId <> 'no:match' AND sourceTaxon.kingdomName IS NOT NULL AND targetTaxon.externalId IS NOT NULL AND targetTaxon.externalId <> 'no:match'  AND targetTaxon.kingdomName IS NOT NULL WITH collect(sourceTaxon) + collect(targetTaxon) AS nodes UNWIND nodes AS n RETURN n.kingdomName, count(n) AS total ORDER BY total DESC
 ```
 
-- `targetTaxon`:
-```bash
-cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f69 | sed 's/\s*|\s*/\n/g' > /tmp/ranks.tsv
-cat interactions-translate-norm.tsv.bz2 | bunzip2 | cut -f71 | sed 's/\s*|\s*/\n/g' | paste - /tmp/ranks >> /tmp/paths.tsv
-```
+| ﻿n.kingdomName | total    |
+|----------------|----------|
+| Plantae        | 11344384 |
+| Animalia       | 2261517  |
+| Fungi          | 1055907  |
+| Orthornavirae  | 538176   |
+| Metazoa        | 472509   |
+| Viridiplantae  | 239832   |
+| Bacteria       | 98298    |
+| Shotokuvirae   | 38178    |
+| Chromista      | 26386    |
+| Pararnavirae   | 21289    |
+| Bamfordvirae   | 13126    |
+| Protozoa       | 12103    |
+| Heunggongvirae | 11515    |
+| Chloroplastida | 8672     |
+| Sangervirae    | 701      |
+| Archaeplastida | 358      |
+| Viruses        | 267      |
+| Archaea        | 232      |
+| Protista       | 144      |
+| incertae sedis | 137      |
+| Loebvirae      | 59       |
+| Zilligvirae    | 10       |
+| Trapavirae     | 8        |
 
-`head paths.tsv`
-```tsv
-Plantae	kingdom
-Tracheophyta	phylum
-Magnoliopsida	class
-Malvales	order
-Cochlospermaceae	family
-Cochlospermum	genus
-Cochlospermum palmatifidum	species
-Plantae	kingdom
-Tracheophyta	phylum
-Magnoliopsida	class
-```
 
-
-### Kingdom
-
-```bash
-cat paths.tsv | egrep "\bkingdom\b" | sort | uniq -c | sort -nr
-23284660 Plantae	kingdom
-3448523 Animalia	kingdom
-1249953 Fungi	kingdom
- 167476 Bacteria	kingdom
- 155683 Viridiplantae	kingdom
-  78324 Metazoa	kingdom
-  65342 Chromista	kingdom
-  17740 Protozoa	kingdom
-   5045 incertae sedis	kingdom
-   2857 Viruses	kingdom
-    681 Archaea	kingdom
-    190 Orthornavirae	kingdom
-     17 Bamfordvirae	kingdom
-     16 Heunggongvirae	kingdom
-     10 Shotokuvirae	kingdom
-```
+Summarize:
 
 | Kingdom | Count | % |
 |---------|-------|---|
-|Plantae + Viridiplantae|23440343|82.3%|
-|Animalia + Metazoa|3526847|12.4%|
-|Fungi + Chromista|1315295|4.6%|
-|Bacteria|167476|0.6%|
-|Protozoa|17740|<1%|
-|incertae sedis|5045|<1%|
-|Viruses|3090|<1%|
-|Archaea|681|<%1|
-|**TOTAL**|**28476517**|**100%**|
+|Plantae + Viridiplantae + Chloropastida + Archaeplastida|11593246|71.8%|
+|Animalia + Metazoa + Protozoa|2746129|17.0%|
+|Fungi + Chromista|1082293|6.7%|
+|Viruses + Orthornavirae + Shotokuvirae + Pararnavirae + Bamfordvirae + Heunggongvirae + Sangervirae + Loebvirae + Zilligvirae + Trapavirae|623329|3.8%|
+|Bacteria|98298|0.6%|
+|Archaea|232|<%1|
+|incertae sedis|137|<1%|
+|**TOTAL**|**16143664**|**100%**|
 
 
-```python
-from sys import argv
-import pandas as pd
-
-
-def getKingdom(df, ranks_col, paths_col, kingdom_col):
-    ranks = df[ranks_col].str.split(r'\s*\|\s*', expand=True)
-    paths = df[paths_col].str.split(r'\s*\|\s*', expand=True)
-
-    kingdoms = paths[ranks == 'kingdom']
-    kingdoms = kingdoms.bfill(axis=1).iloc[:,0]
-    kingdoms.name = kingdom_col
-
-    return kingdoms
-
-
-df = pd.read_csv(argv[1], sep='\t', header=None, names=[
-    'interactionType', 'sourceTaxonName', 'sourcePaths', 'sourceRanks',
-    'targetTaxonName', 'targetPaths',  'targetRanks'])
-
-df = df.join(getKingdom(df, 'sourceRanks', 'sourcePaths', 'sourceKingdom'))
-df = df.join(getKingdom(df, 'targetRanks', 'targetPaths', 'targetKingdom'))
-df.to_csv(argv[2], sep='\t', header=False, index=False)
-```
