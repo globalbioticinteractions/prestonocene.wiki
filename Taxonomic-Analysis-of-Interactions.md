@@ -267,3 +267,44 @@ MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpe
 | Bacteria                 | Viruses                 | 1       |
 | Animalia                 | incertae sedis          | 1       |
 
+
+**Summarize**:
+
+| ﻿sourceKingdom | targetKingdom | total   |
+|------------------------------|-----------------------------|---------|
+| Plantae                      | Plantae                     | 4678003 |
+| Animalia                     | Plantae                     | 1136454 |
+| Fungi                        | Plantae                     | 907921  |
+| Viruses                      | Animalia                    | 546665  |
+| Animalia                     | Animalia                    | 441204  |
+| Plantae                      | Animalia                    | 81901   |
+| Viruses                      | Plantae                     | 69372   |
+| Bacteria                     | Animalia                    | 66470   |
+| Fungi                        | Fungi                       | 62021   |
+| Fungi                        | Animalia                    | 29497   |
+| Bacteria                     | Plantae                     | 26657   |
+| Plantae                      | Fungi                       | 14286   |
+| Viruses                      | Fungi                       | 3890    |
+| Viruses                      | Bacteria                    | 2867    |
+| Animalia                     | Fungi                       | 1766    |
+| Bacteria                     | Fungi                       | 803     |
+| Animalia                     | Viruses                     | 461     |
+| Plantae                      | Bacteria                    | 451     |
+| Bacteria                     | Bacteria                    | 358     |
+| Animalia                     | Bacteria                    | 248     |
+| Protista                     | Animalia                    | 144     |
+| Plantae                      | incertae sedis              | 116     |
+| Archaea                      | Animalia                    | 89      |
+| Fungi                        | Bacteria                    | 84      |
+| Plantae                      | Archaea                     | 82      |
+| Viruses                      | Archaea                     | 31      |
+| Viruses                      | Viruses                     | 21      |
+| incertae sedis               | Animalia                    | 20      |
+| Archaea                      | Archaea                     | 10      |
+| Animalia                     | Archaea                     | 5       |
+| Archaea                      | Fungi                       | 2       |
+| Fungi                        | Archaea                     | 2       |
+| Animalia                     | incertae sedis              | 1       |
+| Bacteria                     | Viruses                     | 1       |
+| Bacteria                     | Archaea                     | 1       |
+
