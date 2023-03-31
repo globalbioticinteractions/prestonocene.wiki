@@ -109,3 +109,161 @@ Summarize:
 |**TOTAL**|**16143664**|**100%**|
 
 
+## Interacting Kingdoms:
+
+```cypher
+MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpecimen:Specimen)-[r]->(targetSpecimen:Specimen)-[:CLASSIFIED_AS]->(targetTaxon:Taxon) WHERE r.inverted IS NULL AND sourceTaxon.externalId is not null AND sourceTaxon.externalId <> 'no:match' and sourceTaxon.kingdomName is not null and targetTaxon.externalId is not null and targetTaxon.externalId <> 'no:match'  and targetTaxon.kingdomName is not null RETURN sourceTaxon.kingdomName,targetTaxon.kingdomName, count(*) as total ORDER BY total DESC
+```
+
+| ﻿sourceTaxon.kingdomName | targetTaxon.kingdomName | total   |
+|--------------------------|-------------------------|---------|
+| Plantae                  | Plantae                 | 4570454 |
+| Animalia                 | Plantae                 | 1027048 |
+| Fungi                    | Plantae                 | 865648  |
+| Animalia                 | Animalia                | 372286  |
+| Orthornavirae            | Metazoa                 | 327278  |
+| Orthornavirae            | Animalia                | 156558  |
+| Plantae                  | Animalia                | 78062   |
+| Animalia                 | Viridiplantae           | 73354   |
+| Plantae                  | Viridiplantae           | 63925   |
+| Fungi                    | Fungi                   | 60995   |
+| Bacteria                 | Animalia                | 48728   |
+| Metazoa                  | Animalia                | 43844   |
+| Orthornavirae            | Plantae                 | 37299   |
+| Viridiplantae            | Plantae                 | 35092   |
+| Metazoa                  | Plantae                 | 29284   |
+| Fungi                    | Viridiplantae           | 29098   |
+| Fungi                    | Animalia                | 19292   |
+| Bacteria                 | Plantae                 | 18522   |
+| Bacteria                 | Metazoa                 | 17729   |
+| Animalia                 | Metazoa                 | 16384   |
+| Pararnavirae             | Animalia                | 12729   |
+| Orthornavirae            | Viridiplantae           | 12573   |
+| Chromista                | Plantae                 | 11781   |
+| Shotokuvirae             | Animalia                | 11442   |
+| Shotokuvirae             | Plantae                 | 11071   |
+| Shotokuvirae             | Metazoa                 | 10328   |
+| Bacteria                 | Viridiplantae           | 8115    |
+| Chromista                | Animalia                | 7596    |
+| Bamfordvirae             | Animalia                | 6577    |
+| Plantae                  | Fungi                   | 6445    |
+| Viridiplantae            | Fungi                   | 5962    |
+| Bamfordvirae             | Metazoa                 | 5942    |
+| Pararnavirae             | Metazoa                 | 5889    |
+| Shotokuvirae             | Viridiplantae           | 5286    |
+| Heunggongvirae           | Animalia                | 5198    |
+| Chloroplastida           | Plantae                 | 4591    |
+| Protozoa                 | Plantae                 | 4582    |
+| Protozoa                 | Animalia                | 4363    |
+| Heunggongvirae           | Metazoa                 | 3563    |
+| Orthornavirae            | Fungi                   | 3458    |
+| Plantae                  | Chloroplastida          | 2917    |
+| Heunggongvirae           | Bacteria                | 2741    |
+| Pararnavirae             | Plantae                 | 2380    |
+| Metazoa                  | Metazoa                 | 2328    |
+| Viridiplantae            | Animalia                | 1845    |
+| Metazoa                  | Viridiplantae           | 1836    |
+| Plantae                  | Chromista               | 1811    |
+| Protozoa                 | Metazoa                 | 1808    |
+| Fungi                    | Metazoa                 | 1516    |
+| Animalia                 | Fungi                   | 1307    |
+| Plantae                  | Metazoa                 | 1227    |
+| Chromista                | Metazoa                 | 1074    |
+| Chromista                | Viridiplantae           | 864     |
+| Plantae                  | Protozoa                | 653     |
+| Chromista                | Chromista               | 633     |
+| Sangervirae              | Animalia                | 632     |
+| Bacteria                 | Chromista               | 587     |
+| Viridiplantae            | Viridiplantae           | 582     |
+| Animalia                 | Orthornavirae           | 461     |
+| Plantae                  | Bacteria                | 433     |
+| Fungi                    | Chloroplastida          | 385     |
+| Fungi                    | Chromista               | 379     |
+| Animalia                 | Chromista               | 375     |
+| Bacteria                 | Bacteria                | 358     |
+| Orthornavirae            | Chromista               | 328     |
+| Bamfordvirae             | Plantae                 | 299     |
+| Pararnavirae             | Viridiplantae           | 283     |
+| Animalia                 | Bacteria                | 248     |
+| Viruses                  | Animalia                | 246     |
+| Animalia                 | Chloroplastida          | 242     |
+| Bacteria                 | Fungi                   | 216     |
+| Orthornavirae            | Protozoa                | 156     |
+| Plantae                  | Archaeplastida          | 146     |
+| Protista                 | Animalia                | 144     |
+| Bamfordvirae             | Viridiplantae           | 138     |
+| Chromista                | Chloroplastida          | 128     |
+| Plantae                  | incertae sedis          | 112     |
+| Protozoa                 | Protozoa                | 96      |
+| Animalia                 | Protozoa                | 95      |
+| Plantae                  | Archaea                 | 82      |
+| Protozoa                 | Viridiplantae           | 82      |
+| Fungi                    | Bacteria                | 80      |
+| Bamfordvirae             | Chromista               | 76      |
+| Chloroplastida           | Animalia                | 74      |
+| Archaea                  | Animalia                | 74      |
+| Chloroplastida           | Chloroplastida          | 73      |
+| Chloroplastida           | Viridiplantae           | 73      |
+| Bamfordvirae             | Protozoa                | 69      |
+| Archaeplastida           | Plantae                 | 66      |
+| Loebvirae                | Bacteria                | 59      |
+| Viridiplantae            | Archaeplastida          | 52      |
+| Metazoa                  | Fungi                   | 38      |
+| Sangervirae              | Metazoa                 | 38      |
+| Orthornavirae            | Chloroplastida          | 36      |
+| Viridiplantae            | Chromista               | 36      |
+| Sangervirae              | Bacteria                | 31      |
+| Protozoa                 | Fungi                   | 31      |
+| Archaeplastida           | Chromista               | 29      |
+| Metazoa                  | Chloroplastida          | 25      |
+| Viridiplantae            | Metazoa                 | 25      |
+| Bamfordvirae             | Bacteria                | 23      |
+| Shotokuvirae             | Protozoa                | 20      |
+| Orthornavirae            | Viruses                 | 20      |
+| incertae sedis           | Animalia                | 19      |
+| Bacteria                 | Chloroplastida          | 19      |
+| Fungi                    | Protozoa                | 19      |
+| Viridiplantae            | Chloroplastida          | 15      |
+| Archaea                  | Metazoa                 | 15      |
+| Chromista                | Fungi                   | 14      |
+| Shotokuvirae             | Fungi                   | 14      |
+| Heunggongvirae           | Archaea                 | 13      |
+| Archaeplastida           | Archaeplastida          | 13      |
+| Archaeplastida           | Bacteria                | 13      |
+| Bacteria                 | Protozoa                | 13      |
+| Chromista                | Archaeplastida          | 12      |
+| Zilligvirae              | Archaea                 | 10      |
+| Archaea                  | Archaea                 | 10      |
+| Protozoa                 | Chromista               | 10      |
+| Orthornavirae            | Bacteria                | 9       |
+| Trapavirae               | Archaea                 | 8       |
+| Pararnavirae             | Fungi                   | 8       |
+| Shotokuvirae             | Chloroplastida          | 7       |
+| Viridiplantae            | Protozoa                | 7       |
+| Shotokuvirae             | Chromista               | 6       |
+| Animalia                 | Archaea                 | 5       |
+| Fungi                    | Archaeplastida          | 5       |
+| Metazoa                  | Chromista               | 5       |
+| Chloroplastida           | Bacteria                | 4       |
+| Chromista                | Bacteria                | 4       |
+| Shotokuvirae             | Bacteria                | 4       |
+| Viridiplantae            | incertae sedis          | 4       |
+| Chloroplastida           | Chromista               | 3       |
+| Chloroplastida           | Metazoa                 | 3       |
+| Fungi                    | Archaea                 | 2       |
+| Archaeplastida           | Chloroplastida          | 2       |
+| Archaea                  | Chromista               | 2       |
+| Chloroplastida           | Protozoa                | 2       |
+| Archaeplastida           | Viridiplantae           | 2       |
+| Archaeplastida           | Animalia                | 1       |
+| Bacteria                 | Archaea                 | 1       |
+| Animalia                 | Archaeplastida          | 1       |
+| Bacteria                 | Archaeplastida          | 1       |
+| Viridiplantae            | Bacteria                | 1       |
+| Bamfordvirae             | Bamfordvirae            | 1       |
+| incertae sedis           | Metazoa                 | 1       |
+| Archaeplastida           | Metazoa                 | 1       |
+| Archaeplastida           | Protozoa                | 1       |
+| Bacteria                 | Viruses                 | 1       |
+| Animalia                 | incertae sedis          | 1       |
+
