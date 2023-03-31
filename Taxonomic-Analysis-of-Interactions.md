@@ -1,69 +1,30 @@
-# Summary Statistics
-
-- **Number of interactions with both `sourceTaxonName` and `targetTaxonName`:** 14,923,858
-
-## Interaction Types
+# Interaction Types
 
 **Counting interaction types**:
 ```bash
-cat interactions-taxon-valid.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr
-14135687 interactsWith
-2777821 coOccursWith
- 931665 hasHost
- 775177 epiphyteOf
- 164802 hostOf
-  60453 killedBy
-  53613 parasiteOf
-  38246 ectoparasiteOf
-  24020 visitsFlowersOf
-  16017 symbiontOf
-  13639 hasParasite
-   3985 mutualistOf
-   3138 createsHabitatFor
-    444 preyedUponBy
-    437 preysOn
-    390 visits
-    389 eats
-    115 eatenBy
-     40 pathogenOf
-     38 acquiresNutrientsFrom
+cat interactions.tsv.gz | gunzip | cut -f39 | sort | uniq -c | sort -nr
+7751661 interactsWith
+1302033 coOccursWith
+ 854006 hasHost
+ 601609 epiphyteOf
+  59902 parasiteOf
+  52220 kills
+  36706 ectoparasiteOf
+  17995 visitsFlowersOf
+  16008 symbiontOf
+   3072 createsHabitatFor
+   2146 mutualistOf
+    879 preysOn
+    445 eats
+    254 visits
      31 parasitoidOf
-     18 visitedBy
+     30 providesNutrientsFor
+     30 pathogenOf
      16 hyperparasiteOf
-      8 pollinatedBy
-      1 pollinates
+      9 pollinates
 ```
 
-|Interaction Type|Count|
-|----------------|-----|
-|interactsWith|14,135,687|
-|coOccursWith|2,777,821|
-|hasHost|931,665|
-|epiphyteOf|775,177|
-|hostOf|164,802|
-|killedBy|60,453|
-|parasiteOf|53,613|
-|ectoparasiteOf|38,246|
-|visitsFlowersOf|24,020|
-|symbiontOf|16,017|
-|hasParasite|13,639|
-|mutualistOf|3,985|
-|createsHabitatFor|3,138|
-|preyedUponBy|444|
-|preysOn|437|
-|visits|390|
-|eats|389|
-|eatenBy|115|
-|pathogenOf|40|
-|acquiresNutrientsFrom|38|
-|parasitoidOf|31|
-|visitedBy|18|
-|hyperparasiteOf|16|
-|pollinatedBy|8|
-|pollinates|1|
-
-
-## Interactions by taxonomic ranks
+# Interactions by taxonomic ranks
 
 ### Preparing files
 
