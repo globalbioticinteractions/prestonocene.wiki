@@ -308,3 +308,66 @@ MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpe
 | Bacteria                     | Viruses                     | 1       |
 | Bacteria                     | Archaea                     | 1       |
 
+
+# Taxonomic Coverage
+
+## ITIS
+
+### Preparing ITIS data
+
+- Downloading ITIS data in MySQL format:
+```bash
+wget https://www.itis.gov/downloads/itisMySQLBulk.zip`
+unzip itisMySQLBulk.zip
+```
+
+- Create a MySQL docker container:
+```bash
+docker run --name itis-mysql -e MYSQL_ROOT_PASSWORD=itis123 -v ./itisMySQL030123:/docker-entrypoint-initdb.d mysql
+```
+
+- Connect to ITIS MySQL database:
+```bash
+docker exec -it itis-mysql mysql -u root -pitis123 ITIS
+```
+
+### Coverage statistics
+
+Get the total number of taxon (any rank) in the dataset with ITIS id:
+```cyper
+MATCH (n:Taxon) where n.externalId STARTS WITH "ITIS:" WITH distinct(n.externalId) as nn RETURN count(nn)
+78325
+```
+
+- Counting the total number of Scientific Names (any rank, any usage) in ITIS dataset:
+```mysql
+SELECT COUNT(*) FROM taxonomic_units
++----------+
+| count(*) |
++----------+
+|   909058 |
++----------+
+```
+
+- The total number of unique species names in the dataset:
+```cyper
+MATCH (n:Taxon{rank: 'species'}) where n.externalId STARTS WITH "ITIS:" WITH distinct(n.externalId) as nn return count(nn)
+57893
+```
+
+- Counting the total number of species names (only accepted/valid usage) in ITIS dataset:
+```mysql
+select count(*) from taxonomic_units where (name_usage = 'valid' or name_usage = 'accepted') and rank_id=220;
++----------+
+| count(*) |
++----------+
+|   491080 |
++----------+
+```
+
+- The total number of taxon by kingdom in the dataset:
+```cypher
+
+
+
+
