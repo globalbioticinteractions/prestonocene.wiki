@@ -10,6 +10,7 @@ The tool is provided in the [Global Biotic Interactions (GloBI)](https://github.
 - Java JDK 1.11+
 - [Apache Maven](https://maven.apache.org)
 - git
+- [Docker engine](https://docs.docker.com/engine/install/ubuntu/)
 
 ### Download the code
 ```bash
@@ -43,10 +44,41 @@ elton4 -V
 
 ## Importing interactions datasets to neo4j
 
-After successful installation of `elton4n` we used the `imoprt` command to import the datasets from elton cache dir (`$ELTON_DATASET_DIR`):
+After successful installation of `elton4n` we used the `import` command to import the datasets from elton cache dir (`$ELTON_DATASET_DIR`):
 ```bash
 elton4n import -datasetDir=$ELTON_DATASET_DIR -graphDbDir=$NEO4J_DB_DIR -taxonCache=file:///$BUILD_DIR/taxonCache.tsv.gz -taxonMap=file:///$BUILD_DIR/taxonMap.tsv.gz
 ```
 
 Where `ELTON_DATASET_DIR` is the location of elton tracked datasets, `NEO4J_DB_DIR` is the location where neo4j `graph.db` will be created and the `$BUILD_DIR` is the location of `taxonCache.tsv.gz` and `taxonMap.tsv.gz` generated in the [previous step](https://github.com/globalbioticinteractions/prestonocene/wiki/Building-the-Taxon-Map).
 
+
+## Linking taxon names to valid taxon names in taxonCache/Map 
+
+```bash
+elton4n link -datasetDir=$ELTON_DATASET_DIR -graphDbDir=$NEO4J_DB_DIR -taxonCache=file:///$BUILD_DIR/taxonCache.tsv.gz -taxonMap=file:///$BUILD_DIR/taxonMap.tsv.gz
+```
+
+## Dump neo4j database to different formats
+
+```bash
+elton4n package -datasetDir=$ELTON_DATASET_DIR -graphDbDir=$NEO4J_DB_DIR -taxonCache=file:///$BUILD_DIR/taxonCache.tsv.gz -taxonMap=file:///$BUILD_DIR/taxonMap.tsv.gz -exportDir=./package
+```
+
+The command above will dump data in neo4j database to different formats in the `./package' directory.
+```bash
+ls ./package
+aggregatedByStudy  all  csv  interactions.nq.gz  ncbi-link-out  sitemap  taxa  tsv
+```
+
+## neo4j installation
+
+We used the neo4j official docker image to create a instance of neo4j data with the follow command:
+
+```bash
+docker run \
+    --publish=7474:7474 --publish=7687:7687 \
+    --volume=$NEO4J_DB_DIR:/data/databases/neo4j \
+    neo4j
+```
+
+The neo4j database can be access through the browser at `localhost:7474` or using the `cypher-shell` tool.
