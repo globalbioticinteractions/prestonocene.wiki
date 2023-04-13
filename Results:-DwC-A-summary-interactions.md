@@ -1,6 +1,6 @@
-# Summary of biotic interactions found in DwC-A
+# Summary of biotic interactions found in DwC archives
 
-The biodiversity dataset graph (**HASH**: *hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f*) contains **65,5665** DwC-A (datasets) and a total of **** records.
+The biodiversity dataset graph (**HASH**: *hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f*) contains **66,576** valid DwC-A (datasets).
 
 **Total number of scanned records**: `669,521,504`
 ```bash
@@ -15,7 +15,7 @@ cat reviews.txt.bz2 | bunzip2 | grep "biotic interaction found" | wc -l
 
 ```
 
-The *potential* interactions include all records where `elton` was able to identify the `sourceTaxon`, `targetTaxon` and the `interactionType`, but it does not means that the taxonomic names are valid names. Thus, we use `nomer` to resolve and normalize taxonomic names in the *potential* interaction records.
+The *potential* interactions include all records where `elton` was able to identify the `sourceTaxon`, `targetTaxon` and the `interactionType`, but it does not mean that the taxonomic names and interaction types are valid. Thus, we use `nomer` to resolve and normalize taxonomic names in the *potential* interaction records.
 
 The final number of interactions records where `sourceTaxon` and `targetTaxon` were found in any of the taxonomic catalogue was XXXX (Y% of the total records and Z% of the *potential* interactions). 
 
