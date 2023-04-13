@@ -81,4 +81,8 @@ docker run \
     neo4j
 ```
 
-The neo4j database can be access through the browser at `localhost:7474` or using the `cypher-shell` tool.
+The neo4j database can be access through the browser at `http://localhost:7474` or using the `cypher-shell` tool.
+
+## Next step
+
+[Results: DwC A summary interactions](https://github.com/globalbioticinteractions/prestonocene/wiki/Results:-DwC-A-summary-interactions)
