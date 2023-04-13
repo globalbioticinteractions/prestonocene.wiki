@@ -93,5 +93,5 @@ COL:322N3	Cryptosporella alni-cordatae	species		Biota | Fungi | Ascomycota | Sor
 
 ## Next step
 
-[Building a neo4j database for biotic interactions]()
+[Create neo4j database for biotic interactions](https://github.com/globalbioticinteractions/prestonocene/wiki/Create-neo4j-database-for-biotic-interactions)
 
