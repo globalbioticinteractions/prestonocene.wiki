@@ -167,3 +167,7 @@ The *potential interactions* records contains only **interaction types** recogni
       8 pollinatedBy
       1 pollinates
 ```
+
+## Next step
+
+[Building the Taxon Map](https://github.com/globalbioticinteractions/prestonocene/wiki/Building-the-Taxon-Map) 
