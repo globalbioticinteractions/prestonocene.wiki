@@ -2,10 +2,10 @@
 
 The biodiversity dataset graph (**HASH**: *hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f*) contains **66,576** valid DwC-A (datasets).
 
-**Total number of scanned records**: `669,521,504`
+**Total number of scanned records**: `691,181,259`
 ```bash
-cat reviews.txt.bz2 | bunzip2 | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]+" | awk 'BEGIN {sum=0} {for (i = 1; i <= NF; i++) sum+=$i} END {print sum}'
-669521504
+cat reviews.txt.gz | gunzip | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]+" | awk 'BEGIN {sum=0} {for (i = 1; i <= NF; i++) sum+=$i} END {print sum}'
+691181259
 ```
 
 The total number of *potential* interaction records found by `elton` is given by:
