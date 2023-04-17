@@ -1,36 +1,43 @@
 # Summary
 
 - **Total number of interactions: 10,699,052**
+```cypher
+MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpecimen:Specimen)-[r]->(targetSpecimen:Specimen)-[:CLASSIFIED_AS]->(targetTaxon:Taxon) WHERE r.inverted IS NULL WITH count(r) as count RETURN count
+```
 - **Total number of interactions with valid taxon names: 8,071,904**
+
 
 
 # Interaction Types
 
 **Counting interaction types of all interactions**:
 ```cypher
-MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpecimen:Specimen)-[r]->(targetSpecimen:Specimen)-[:CLASSIFIED_AS]->(targetTaxon:Taxon) WHERE r.inverted IS NULL WITH r RETURN type(r), count(r)
+MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpecimen:Specimen)-[r]->(targetSpecimen:Specimen)-[:CLASSIFIED_AS]->(targetTaxon:Taxon) WHERE r.inverted IS NULL WITH type(r) as int_type, count(r) as count RETURN int_type, count ORDER BY count DESC
 ``` 
-| ﻿type(r)               | total   |
-|------------------------|---------|
-| INTERACTS_WITH         | 7751661 |
-| CO_OCCURS_WITH         | 1302033 |
-| HAS_HOST               | 854006  |
-| EPIPHITE_OF            | 601609  |
-| PARASITE_OF            | 59902   |
-| KILLS                  | 52220   |
-| ECTOPARASITE_OF        | 36706   |
-| VISITS_FLOWERS_OF      | 17995   |
-| SYMBIONT_OF            | 16008   |
-| CREATES_HABITAT_FOR    | 3072    |
-| MUTUALIST_OF           | 2146    |
-| PREYS_UPON             | 879     |
-| ATE                    | 445     |
-| VISITS                 | 254     |
-| PARASITOID_OF          | 31      |
-| PROVIDES_NUTRIENTS_FOR | 30      |
-| PATHOGEN_OF            | 30      |
-| HYPERPARASITE_OF       | 16      |
-| POLLINATES             | 9       |
+
+| type(r)                  | count(r) |
+|--------------------------|----------|
+| "INTERACTS_WITH"         | 7751661 |
+| "CO_OCCURS_WITH"         | 1302033 |
+| "HAS_HOST"               | 854006  |
+| "EPIPHITE_OF"            | 601609  |
+| "PARASITE_OF"            | 59902   |
+| "KILLS"                  | 52220   |
+| "ECTOPARASITE_OF"        | 36706   |
+| "VISITS_FLOWERS_OF"      | 17995   |
+| "SYMBIONT_OF"            | 16008   |
+| "CREATES_HABITAT_FOR"    | 3072    |
+| "MUTUALIST_OF"           | 2146    |
+| "PREYS_UPON"             | 879     |
+| "ATE"                    | 445     |
+| "VISITS"                 | 254     |
+| "PARASITOID_OF"          | 31      |
+| "PROVIDES_NUTRIENTS_FOR" | 30      |
+| "PATHOGEN_OF"            | 30      |
+| "HYPERPARASITE_OF"       | 16      |
+| "POLLINATES"             | 9       |
+
+
 
 **Counting interaction types of only interactions with valid taxonomic names (i.e. matched by nomer)**:
 ```cypher
@@ -65,34 +72,35 @@ MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpe
 ## Kingdom
 
 ```cypher
-MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpecimen:Specimen)-[r]->(targetSpecimen:Specimen)-[:CLASSIFIED_AS]->(targetTaxon:Taxon) WHERE r.inverted IS NULL AND sourceTaxon.externalId IS NOT NULL AND sourceTaxon.externalId <> 'no:match' AND sourceTaxon.kingdomName IS NOT NULL AND targetTaxon.externalId IS NOT NULL AND targetTaxon.externalId <> 'no:match'  AND targetTaxon.kingdomName IS NOT NULL WITH collect(sourceTaxon) + collect(targetTaxon) AS nodes UNWIND nodes AS n RETURN n.kingdomName, count(n) AS total ORDER BY total DESC
+MATCH (sourceSpecimen:Specimen)-[:CLASSIFIED_AS]->(sourceTaxon:Taxon),(sourceSpecimen:Specimen)-[r]->(targetSpecimen:Specimen)-[:CLASSIFIED_AS]->(targetTaxon:Taxon) WHERE r.inverted IS NULL AND sourceTaxon.externalId <> 'no:match' and targetTaxon.externalId <> 'no:match' AND sourceTaxon.kingdomName IS NOT NULL  AND targetTaxon.kingdomName IS NOT NULL  WITH collect(sourceTaxon) + collect(targetTaxon) AS nodes UNWIND nodes AS n RETURN n.kingdomName, count(n) AS total ORDER BY total DESC
 ```
 
-| ﻿n.kingdomName | total    |
+| ﻿Kingdom Name | total    |
 |----------------|----------|
-| Plantae        | 11344384 |
-| Animalia       | 2261517  |
-| Fungi          | 1055907  |
-| Orthornavirae  | 538176   |
-| Metazoa        | 472509   |
-| Viridiplantae  | 239832   |
-| Bacteria       | 98298    |
-| Shotokuvirae   | 38178    |
-| Chromista      | 26386    |
-| Pararnavirae   | 21289    |
-| Bamfordvirae   | 13126    |
-| Protozoa       | 12103    |
-| Heunggongvirae | 11515    |
-| Chloroplastida | 8672     |
-| Sangervirae    | 701      |
-| Archaeplastida | 358      |
-| Viruses        | 267      |
-| Archaea        | 232      |
-| Protista       | 144      |
-| incertae sedis | 137      |
-| Loebvirae      | 59       |
-| Zilligvirae    | 10       |
-| Trapavirae     | 8        |
+| "Plantae"        | 11424226 |
+| "Animalia"       | 2361332  |
+| "Fungi"          | 1065653  |
+| "Orthornavirae"  | 538690   |
+| "Metazoa"        | 491532   |
+| "Viridiplantae"  | 248479   |
+| "Bacteria"       | 99433    |
+| "Shotokuvirae"   | 38245    |
+| "Chromista"      | 28219    |
+| "Pararnavirae"   | 21289    |
+| "Heunggongvirae" | 13179    |
+| "Bamfordvirae"   | 13153    |
+| "Protozoa"       | 12293    |
+| "Chloroplastida" | 8760     |
+| "Sangervirae"    | 711      |
+| "Archaeplastida" | 388      |
+| "Viruses"        | 267      |
+| "Archaea"        | 257      |
+| "Protista"       | 144      |
+| "incertae sedis" | 139      |
+| "Loebvirae"      | 60       |
+| "Zilligvirae"    | 20       |
+| "Trapavirae"     | 14       |
+| "Helvetiavirae"  | 2        |
 
 
 Summarize:
