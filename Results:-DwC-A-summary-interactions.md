@@ -10,22 +10,11 @@ cat reviews.txt.gz | gunzip | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]
 
 The total number of *potential* interaction records found by `elton` is given by:
 ```bash
-```
-cat reviews.txt.bz2 | bunzip2 | grep "biotic interaction found" | wc -l
+cat reviews.txt.gz | gunzip | grep "biotic interaction found" | wc -l
 
 ```
 
 The *potential* interactions include all records where `elton` was able to identify the `sourceTaxon`, `targetTaxon` and the `interactionType`, but it does not mean that the taxonomic names and interaction types are valid. Thus, we use `nomer` to resolve and normalize taxonomic names in the *potential* interaction records.
-
-The final number of interactions records where `sourceTaxon` and `targetTaxon` were found in any of the taxonomic catalogue was XXXX (Y% of the total records and Z% of the *potential* interactions). 
-
-## Summary
-
-Number of datasets (DwC-A) | 58,504 |
----| --- |
-Number of Records scanned | **713,640,623** |
-Number of potential interactions* | **108,781,392** |
-Number of recognized interactions** | **9,235,859** |
 
 ## The unsupported interaction types
 
