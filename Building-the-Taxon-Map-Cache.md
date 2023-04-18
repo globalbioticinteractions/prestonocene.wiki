@@ -1,6 +1,6 @@
 # Building the Taxon Map/Cache
 
-Once the DwC-A had been processed and the datasets had been copied to the `$ELTON_DATASET_DIR` we used a modified version of Global Biotic Interactions Taxon Graph Builder](https://github.com/globalbioticinteractions/taxon-graph-builder) to create the `taxonMap` and `taxonCache` archives. 
+Once the DwC-A had been processed and the datasets had been copied to the `$ELTON_DATASET_DIR` we used a modified version of [Global Biotic Interactions Taxon Graph Builder](https://github.com/globalbioticinteractions/taxon-graph-builder) to create the `taxonMap` and `taxonCache` archives. 
 The `taxonMap` contains mappings between names found in the interaction records to valid taxon names in a taxonomic catalogue (e.g. GBIF, ITIS, CoL). The `taxonCache` contains additional information about each valid taxon name (e.g. rank, taxonomic hierarchy).
 We changed the [`Makefile`](/globalbioticinteractions/prestonocene/blob/main/Makefile) to include new matchers available in `elton` tool and to eliminate unnecessary steps.
 
