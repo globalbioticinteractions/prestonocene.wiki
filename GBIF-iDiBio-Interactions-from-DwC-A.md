@@ -64,7 +64,7 @@ elton interactions -c $ELTON_CACHE_DIR | gzip > interactions.tsv.gz
 elton review -c $ELTON_CACHE_DIR | gzip > reviews.tsv.gz
 ```
 
-### Results
+## Results
 
 - **QUERY HASH:**`hash://sha256/7cd305e9d275763c96e7685847460fcc381b5c97c1460c00441f663c1788800f`
 
@@ -74,24 +74,24 @@ cat dwca-versions.txt | wc -l
 66565
 ```
 
-- **Number of records scanned:** 669,521,504
+- **Number of records scanned:** 691,181,259
 ```bash
-cat reviews.txt.bz2 | bunzip2 | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]+" | awk 'BEGIN {sum=0} {for (i = 1; i <= NF; i++) sum+=$i} END {print sum}'
-669521504
+cat reviews.txt.gz | gunzip | grep scanned | cut -f6 | pv -l | grep -o -P "[0-9]+" | awk 'BEGIN {sum=0} {for (i = 1; i <= NF; i++) sum+=$i} END {print sum}'
+691181259
 ```
 
-- **Number of *potential* interactions found:** 10,701,102
+- **Number of *potential* interactions found:** 10,699,053
 ```bash
-cat interactions.tsv.bz2 | bunzip2 | wc -l
-10701102
+cat interactions.tsv.gz | gunzip | wc -l
+10699053
 ```
-***Potential* interactions**: are the records which `elton` was able to identify a `sourceTaxonName`, `targetTaxonName` and the `interactionTypeName`. However, the names found are not necessary taxon names or valid taxon names.
+***Potential* interactions**: are the records which `elton` was able to identify a `sourceTaxonName`, `targetTaxonName` and the `interactionTypeName`. However, the names found are not necessary valid taxon names.
 
 
-- **Number of records with unsupported interaction types**: 4,205,090
+- **Number of records with unsupported interaction types**: 4,271,621
 ```bash
-cat reviews.txt.bz2 | bunzip2 | grep "unsupported interaction type" | wc -l
-4205090
+cat reviews.txt.gz | gunzip | grep "unsupported interaction type" | wc -l
+4271621
 ```
 
 - **Top 20 unsupported interaction types**:
@@ -107,65 +107,59 @@ A complete list of *unsupported interaction types* and the mapping to Relations 
 
 Number of datasets (DwC-A) | 65,565 |
 ---| --- |
-Number of Records scanned | **713,640,623** |
-Number of potential interactions** | **10,701,102** |
-Number of records with unsupported interaction types | 4,205,090 |
+Number of Records scanned | **691,181,259** |
+Number of potential interactions** | **10,699,053** |
+Number of records with unsupported interaction types | 4,271,621 |
  
-#### DwC Terms and Interactions
+### DwC Terms and Interactions
 
 The are many different ways to document **biological interactions** using DwC. `elton` is capable to recognize many of them, but considering the flexibility of DwC standard it may be unpractical to handle all the possibilities. Thus, biological interactions could be documented in many different ways not recognized by `elton`, specially when expressed in *natural language* using terms such `occurrenceRemarks`.
 
 The total number of records with *potential interactions* per DwC term/class is show bellow (it list only terms/classes indexed by `elton`).
 
 ```bash
-cat reviews.txt.bz2 | bunzip2 | grep "biotic interaction found" |  cut -f15 | jq -r '.context.resourceTypes' | sort | uniq -c | sort -nr
+cat reviews.txt.gz | gunzip | grep "biotic interaction found" |  cut -f15 | jq -r '.context.resourceTypes' | sort | uniq -c | sort -nr
 9692684 http://rs.tdwg.org/dwc/terms/associatedTaxa | http://rs.tdwg.org/dwc/terms/Occurrence
  342788 http://rs.tdwg.org/dwc/terms/Occurrence | http://purl.org/NET/aec/associatedTaxa
- 253895 http://rs.tdwg.org/dwc/terms/habitat | http://rs.tdwg.org/dwc/terms/Occurrence
+ 255791 http://rs.tdwg.org/dwc/terms/habitat | http://rs.tdwg.org/dwc/terms/Occurrence
  156144 http://rs.tdwg.org/dwc/terms/associatedOccurrences | http://rs.tdwg.org/dwc/terms/Occurrence
  154925 http://rs.tdwg.org/dwc/terms/dynamicProperties | http://rs.tdwg.org/dwc/terms/Occurrence
-  58356 http://rs.tdwg.org/dwc/terms/occurrenceRemarks | http://rs.tdwg.org/dwc/terms/Occurrence
+  58367 http://rs.tdwg.org/dwc/terms/occurrenceRemarks | http://rs.tdwg.org/dwc/terms/Occurrence
   36734 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Occurrence
-   4074 http://rs.gbif.org/terms/1.0/Reference
+   8582 http://rs.gbif.org/terms/1.0/Reference
     677 http://rs.tdwg.org/dwc/terms/ResourceRelationship | http://rs.tdwg.org/dwc/terms/Taxon
     373 http://rs.tdwg.org/dwc/terms/Taxon
-     12 null
+     17 null
 ```
 
-#### Interaction Types
+### Interaction Types
 
 - **Interaction types of records with *potential interactions***
 
 The *potential interactions* records contains only **interaction types** recognized by `elton`. However, the `sourceTaxonName` and `targetTaxonName` may not be valid taxon names. 
 
-`cat interactions.tsv.bz2 | bunzip2 | cut -f20 | sort | uniq -c | sort -nr`
+`cat interactions.tsv.gz | gunzip | cut -f20 | sort | uniq -c | sort -nr`
 
 ```
-7759046 interactsWith
-1300907 coOccursWith
- 710848 hasHost
+7751661 interactsWith
+1302033 coOccursWith
+ 854006 hasHost
  601609 epiphyteOf
- 143361 hostOf
-  52058 killedBy
-  50584 parasiteOf
+  59902 parasiteOf
+  52220 kills
   36706 ectoparasiteOf
+  17995 visitsFlowersOf
   16008 symbiontOf
-  13775 visitsFlowersOf
-   9288 hasParasite
    3072 createsHabitatFor
    2146 mutualistOf
-    442 preyedUponBy
-    437 preysOn
-    349 eats
-    236 visits
-     96 eatenBy
+    879 preysOn
+    445 eats
+    254 visits
      31 parasitoidOf
+     30 providesNutrientsFor
      30 pathogenOf
-     30 acquiresNutrientsFrom
-     18 visitedBy
      16 hyperparasiteOf
-      8 pollinatedBy
-      1 pollinates
+      9 pollinates
 ```
 
 ## Next step
